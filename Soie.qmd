@@ -1,5 +1,5 @@
 ---
-title: "Masse"
+title: "Production de soie"
 format: html
 ---
 
@@ -9,6 +9,7 @@ format: html
 
 
 ```{r}
+SciViews::R
 read("Book1.xlsx")->Masse
 ggplot(Masse, aes(x = Masse, y = Boîte))+
   geom_boxplot(show.legend = FALSE)+

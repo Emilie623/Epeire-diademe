@@ -1,5 +1,5 @@
 ---
-title: "Epeire diadème - Araneus diadematus"
+title: "Structure de la toile"
 format: html
 ---
 # Préparation des données 
@@ -52,9 +52,7 @@ ggsave("contingence.png", width = 5, height = 4, dpi = 300)
 
 
 
-
-
-# Structure de la toile
+# Analyse
 
 ## Condition d'utilisation 
 
