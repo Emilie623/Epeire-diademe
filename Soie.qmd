@@ -3,15 +3,17 @@ title: "Production de soie"
 format: html
 ---
 
-# Production de soie
 
-## En fonction de la taille de la boite
+# En fonction de la taille de la boite
 
 
 ```{r}
 SciViews::R
-read("Book1.xlsx")->Masse
-ggplot(Masse, aes(x = Masse, y = Boîte))+
+library(ggtext)
+library(dplyr)
+
+read("Book1.xlsx")->Data
+ggplot(Data, aes(x = Masse, y = Boîte))+
   geom_boxplot(show.legend = FALSE)+
   coord_flip()+
   geom_point(shape = 5,
@@ -23,11 +25,72 @@ ggplot(Masse, aes(x = Masse, y = Boîte))+
 
 ```
 
+```{r}
+ggplot(Data, aes(x = Nom, y = Masse))+
+  geom_boxplot(show.legend = FALSE)+
+  coord_flip()+
+  labs(title = "Quantité de soie produite en fonction de l'individus",
+       x = "Soie produite (mg)",
+       y = "Araignées") +
+  theme_classic()
+```
 
-## En fonction de la taille de l'individus 
 
-soit que les grandes et que les petites ou la moyenne des 2 (variables appariés), on saura le plus adéquoit quand on aura vérifié l'impacte de la taille des boites
+## Test de Mann-Whitney 
 
-Voir ce qui a un sens en biologie 
+Comparaison entre deux groupes indépendants de 5 araignées et peu de données
+Round 1 
+
+H0 : La taille de la boite n'a pas d'incidence sur la quantité de soie produite
+H1 : La taille de la boite impacte la quantité de soie produite
+
+Prédiction : la soie produite dans les grandes boites est plus importante 
+
+```{r}
+Data %>.%
+  filter(., Round == 1)%>.%
+  select(., Boîte, Masse)->data1
+
+wilcox.test(Masse~ Boîte, 
+            data = data1)
+  
+```
+
+
+## Wilcoxon apparié
+
+comparaison avec mesures appariées, puisque chaque araignée passe successivement dans les deux types de dispositifs
+round 2 & 3
+
+H0 : 
+H1 : 
+
+
+# En fonction de la taille de l'individus 
+
+```{r}
+chart(Data, ~Thorax)+
+  geom_density()+
+  labs(title = "Distribution des tailles d'épeire diadème",
+       x = "Taille du céphalothorax (cm)",
+       y = "Densité") +
+  theme(plot.title = element_text(face = "bold", hjust = 0.5))
+
+```
+
+
+## Corélation de pearson 
+
+### round 1 
+
+H0 : 
+H1 : 
+
+
+### round 2 et 3 en séparant L et S => 4 test différents 
+
+H0 : 
+H1 : 
+
 
 

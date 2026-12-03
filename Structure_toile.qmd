@@ -11,10 +11,10 @@ library(ggtext)
 
 
 ```{r}
-SO = 0 + 0 + 0
-SA = 5 + 5 + 5
-LO = 1 + 1 + 0
-LA = 4 + 4 + 5
+SO = 0 + 0 + 0 + 0
+SA = 5 + 5 + 5 + 5
+LO = 1 + 1 + 0 + 0 
+LA = 4 + 4 + 3 + 3
   
 tab <- matrix(
   c(SO, SA,
