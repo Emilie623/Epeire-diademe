@@ -41,7 +41,7 @@ ggplot(Data, aes(x = Nom, y = Masse))+
 Comparaison entre deux groupes indépendants de 5 araignées et peu de données
 Round 1 
 
-H0 : La taille de la boite n'a pas d'incidence sur la quantité de soie produite
+H0 : La taille de la boite n'impacte pas la quantité de soie produite
 H1 : La taille de la boite impacte la quantité de soie produite
 
 Prédiction : la soie produite dans les grandes boites est plus importante 
@@ -51,19 +51,52 @@ Data %>.%
   filter(., Round == 1)%>.%
   select(., Boîte, Masse)->data1
 
+ggplot(data1, aes(x = Boîte, y = Masse))+
+  geom_boxplot(show.legend = FALSE)+
+  labs(title = "Quantité de soie produite en fonction de la taille de la boîte",
+       x = "Taille de la boîte",
+       y = "Soie produite (mg)") +
+  theme_classic()
+
 wilcox.test(Masse~ Boîte, 
             data = data1)
   
 ```
-
+La p-value est 10 fois supérieur au seuil alpha de 0.05%, on peut rejeter H0 avec confiance, il y a donc une influence de la taille du dispositif sur la quantité de soie produite durant le round 1
 
 ## Wilcoxon apparié
 
 comparaison avec mesures appariées, puisque chaque araignée passe successivement dans les deux types de dispositifs
 round 2 & 3
 
-H0 : 
-H1 : 
+H0 : La taille de la boite n'impacte pas la quantité de soie produite
+H1 : La taille de la boite impacte la quantité de soie produite
+
+Prédiction : la quantité de soie est plus grande dans les grandes boites
+
+
+On fait ici l'hypothèse que l'ordre de passage dans les boites (L->S ou S->L) n'impactes pas la quantité de soie produite
+
+```{r}
+Data %>.%
+  filter(., Round != 1)%>.%
+  select(., Boîte, Masse, Nom, Round)->data2
+
+
+ggplot(data2, aes(x = Boîte, y = Masse))+
+  geom_boxplot(show.legend = TRUE)+
+  labs(title = "Quantité de soie produite en fonction de la taille de la boîte",
+       x = "Taille de la boîte",
+       y = "Soie produite (mg)") +
+  theme_classic()
+
+wilcox.test(Masse~ Boîte, 
+            data = data1,
+            paired = TRUE)
+# je sais plus se que je fais je vais m'arreter la 
+
+```
+
 
 
 # En fonction de la taille de l'individus 
