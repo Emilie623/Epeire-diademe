@@ -82,36 +82,6 @@ L'intervalle de confience va de 0 à 5.23% ce qui est ridicule
 La p-value est supérieur de 50x au seuil alpha de 0.05, p = 0.47 donc c'est pas significatif du tout il n'y a donc pas d'association entre la taille de la boite et la structure de la toile 
 
 
-# Production de soie
-
-## En fonction de la taille de la boite
-
-Test de student apparié 
-Ce test est choisit car ce sont les mêmes individus dans les petites et grandes boites 
-comparer la normalité 
-
-```{r}
-read("Book1.xlsx")->Masse
-ggplot(Masse, aes(x = Masse, y = Boîte))+
-  geom_boxplot(show.legend = FALSE)+
-  coord_flip()+
-  geom_point(shape = 5,
-        color = "blue")+
-  labs(title = "Quantité de soie produite en fonction de la taille du dispositif",
-       x = "Soie produite (mg)",
-       y = "Taille du dispositif") +
-  theme_classic()
-
-```
-
-
-## En fonction de la taille de l'individus 
-
-soit que les grandes et que les petites ou la moyenne des 2 (variables appariés), on saura le plus adéquoit quand on aura vérifié l'impacte de la taille des boites
-
-Voir ce qui a un sens en biologie 
-
-
 
 
 

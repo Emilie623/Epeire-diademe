@@ -1,0 +1,32 @@
+---
+title: "Masse"
+format: html
+---
+
+# Production de soie
+
+## En fonction de la taille de la boite
+
+
+```{r}
+read("Book1.xlsx")->Masse
+ggplot(Masse, aes(x = Masse, y = Boîte))+
+  geom_boxplot(show.legend = FALSE)+
+  coord_flip()+
+  geom_point(shape = 5,
+        color = "blue")+
+  labs(title = "Quantité de soie produite en fonction de la taille du dispositif",
+       x = "Soie produite (mg)",
+       y = "Taille du dispositif") +
+  theme_classic()
+
+```
+
+
+## En fonction de la taille de l'individus 
+
+soit que les grandes et que les petites ou la moyenne des 2 (variables appariés), on saura le plus adéquoit quand on aura vérifié l'impacte de la taille des boites
+
+Voir ce qui a un sens en biologie 
+
+
