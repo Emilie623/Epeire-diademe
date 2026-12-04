@@ -205,9 +205,12 @@ ggscatter(
 ) +
   stat_cor(method = "kendall")
 
+
+
 ```
 
 On a 3 points donc l'échantillon est pas dingue et en plus il y a une faible corrélation négative mais c'est vraiment du caca boudin
+
 
 #### Round 2 boîtes L
 
@@ -229,6 +232,8 @@ ggscatter(
   xlab = "Longeur du thorax", ylab = "Quantité de soie produite"
 ) +
   stat_cor(method = "kendall")
+
+
 ```
 
 0,3 ≤ |r| < 0,5	corrélation moyenne
@@ -254,11 +259,13 @@ ggscatter(
   xlab = "Longeur du thorax", ylab = "Quantité de soie produite"
 ) +
   stat_cor(method = "kendall")
+
 ```
 
 0,0 ≤ |r| < 0,1	aucune corrélation
 Non significatif au seuil alpha 
 
+avec le spearman on a une faible corrélation (0.1), la p value est meilleur
 
 #### Round 3 boîtes L
 
@@ -280,10 +287,11 @@ ggscatter(
   xlab = "Longeur du thorax", ylab = "Quantité de soie produite"
 ) +
   stat_cor(method = "kendall")
+
 ```
 
 0,0 ≤ |r| < 0,1	aucune corrélation
-Jamais vu un p aussi élevé lol
+la p value vaut 1 donc on ne rejette pas H0
 
 
 # Biblio
@@ -293,5 +301,11 @@ Numiqo.fr pour la compréhension du test
 Siegel pour la vérification des tests à la main
 Mr Conotte et ces projets en B2 et B3 pour les morceaux de codes
 
+
+
+
+Spearman’s rho) évalue la qualité de la relation entre deux variables et sa capacité à être décrite par une fonction monotone. Il est calculé à partir des valeurs ordonnées de chaque variable, et non des données brutes. Cette méthode est appropriée lorsque les variables sont ordinales ou lorsque les hypothèses de la corrélation de Pearson ne sont pas vérifiées en raison de valeurs aberrantes ou d'une relation non linéaire.
+
+Tau-b de Kendall est un autre coefficient de corrélation non paramétrique qui mesure la force de l'association entre deux variables. Il est considéré comme plus robuste que le rho de Spearman, notamment pour les petits échantillons ou les données comportant de nombreuses corrélations négatives. Le tau-b de Kendall évalue le nombre de paires de données concordantes et discordantes, fournissant un coefficient qui interprète la direction et la force de l'association, à l'instar du rho de Spearman.
 
 

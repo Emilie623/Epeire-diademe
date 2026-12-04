@@ -69,18 +69,32 @@ H1 :  la structure de la toile et la taille de la boite sont dépendant
 ## Test de McNeamar 
 
 ```{r}
-
+mcnemar_test(tab)
 ```
 
-Si OR < 1 : Le groupe 1 présente une cote plus faible de présenter l'Issue A
-or la c'est carrément 0 puisqu'aucune Small ne présente de toile orbitale
+Il y a eu un changement significatif du statut tabagique, χ²(1) = 13.14, p = 0.00029 donc la p value est autement significatif ce qui est très bizard 
 
-L'intervalle de confience va de 0 à 5.23% ce qui est ridicule
+```{r}
+library(rstatix)
+library(ggpubr)
 
-La p-value est supérieur de 50x au seuil alpha de 0.05, p = 0.47 donc c'est pas significatif du tout il n'y a donc pas d'association entre la taille de la boite et la structure de la toile 
+library(tidyr)
 
+mn <- as.data.frame(cbind(LA, LO, SA, SO))
 
+pivot_longer(
+  mn,
+  cols = everything(),
+  names_to = "Structure",
+  values_to = "Values"
+)-> mn
 
+stat.test <- mcnemar_test(xtabs(~ Structure + Values, data = tab))
+
+ggbarplot(as.data.frame(table(mn)), x = "Orbitale", y = "Autre", fill = "status",
+          palette = "jco", ylab = "Count", xlab = NULL) +
+  labs(subtitle = get_test_label(stat.test, detailed = TRUE))
+```
 
 
 
