@@ -12,6 +12,7 @@ editor:
 SciViews::R
 library(ggtext)
 library(dplyr)
+library(rstatix)
 
 read("Book1.xlsx", sheet = 1)->Data
 ggplot(Data, aes(x = Masse, y = Boîte))+
@@ -104,24 +105,134 @@ wilcox.test(Data_apparié$L,
 
 0.55 > 0.05 donc on rejette H0, on ne peut pas conclure que la taille du dispositif impacte la quantité de soie produite
 
+A la main on est au dessus de 5 (14) donc la p-value est >0.1 ce qui correspond 
+
 # En fonction de la taille de l'individus
 
-```{r}
-chart(Data, ~Thorax)+
-  geom_density()+
+```{r, message=FALSE}
+chart(Data_apparié, ~Thorax)+
+  geom_histogram()+
   labs(title = "Distribution des tailles d'épeire diadème",
        x = "Taille du céphalothorax (cm)",
-       y = "Densité") +
+       y = "Effectif") +
   theme(plot.title = element_text(face = "bold", hjust = 0.5))
 
 ```
 
-## Corélation de pearson
+La majorité des individus ont un thorax moins de 0.4 cm ou autours de 0.5cm 
+
+* Data_apparié a été utilisé car il n'y a qu'une occurence de chaque araignées et comme les 2 individus morts n'ont pas été mesuré ce tableau suffit 
+
+## Corrélation de pearson/ Spearman
 
 ### round 1
 
-H0 : H1 :
+H0 : le coefficient de corrélation dans la population est nul; il n'y a pas de relation linéaire entre la taille des individus et la quantité de soie produite
+H1 : le coefficient de corrélation dans la population n'est pas nul; il y a de relation linéaire entre la taille des individus et la quantité de soie produite
+
+```{r, Test de normalité}
+#| warning: false
+Data%>.%
+    filter(., Round == 1)%>.%
+    select(., Thorax, Masse, Nom)->data3
+
+car::qqPlot(data3$Thorax)
+car::qqPlot(data3$Masse)
+
+data3 %>% shapiro_test(Thorax, Masse)
+
+
+```
+Les variables ont des distributions normales 
+Le test de shapiro confirme que la normalité est significative 
+
+Présence d'une valeur abérente, je l'enlève pas comme on a déja que 8 individus..
+
+
+```{r}
+library(ggpubr)
+
+ggscatter(
+  data3, x = "Thorax", y = "Masse",
+  add = "reg.line", conf.int = TRUE,
+  color = "#3a10e4",
+  add.params = list(color = "#3a50e0"),
+  xlab = "Longeur du thorax", ylab = "Quantité de soie produite"
+) +
+  stat_cor(method = "pearson")
+
+
+filter(data3, Nom != "Newton")->data4
+
+ggscatter(
+  data4, x = "Thorax", y = "Masse",
+  add = "reg.line", conf.int = TRUE,
+  color = "#3a10e4",
+  add.params = list(color = "#3a50e0"),
+  xlab = "Longeur du thorax", ylab = "Quantité de soie produite"
+) +
+  stat_cor(method = "pearson")
+
+```
+
+En supprimant la valeur abérante (Newton de Masse = 7.64) on peut voir apparaitre une corrélation élevée 
+
+une corrélation élevée est définie comme 0,5 ≤ |r| < 0,7	selon https://numiqo.fr/tutorial/correlation
+
+
 
 ### round 2 et 3 en séparant L et S =\> 4 test différents
 
-H0 : H1 :
+#### Round 2 boîtes S
+
+H0 a : il n'y a pas de corrélation entre la taille des individus et la quantité de soie produite dans les petites boites 
+
+H1 a :il y a une corrélation entre la taille des individus et la quantité de soie produite dans les petites boites 
+
+```{r}
+
+```
+
+
+
+#### Round 2 boîtes L
+
+H0 a : il n'y a pas de corrélation entre la taille des individus et la quantité de soie produite dans les grandes boites
+
+H1 a : il y a une corrélation entre la taille des individus et la quantité de soie produite dans les grandes boites
+
+```{r}
+
+```
+
+
+#### Round 3 boîtes S
+
+H0 a : il n'y a pas de corrélation entre la taille des individus et la quantité de soie produite dans les petites boites 
+
+H1 a : il y a une corrélation entre la taille des individus et la quantité de soie produite dans les petites boites
+
+```{r}
+
+```
+
+
+#### Round 3 boîtes L
+
+H0 a : il n'y a pas de corrélation entre la taille des individus et la quantité de soie produite dans les grandes boites
+
+H1 a : il y a une corrélation entre la taille des individus et la quantité de soie produite dans les grandes boites
+
+```{r}
+
+```
+
+
+
+
+
+
+
+
+
+
