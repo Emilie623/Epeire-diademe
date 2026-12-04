@@ -1,18 +1,19 @@
 ---
 title: "Production de soie"
 format: html
+editor: 
+  markdown: 
+    wrap: 72
 ---
 
-
 # En fonction de la taille de la boite
-
 
 ```{r}
 SciViews::R
 library(ggtext)
 library(dplyr)
 
-read("Book1.xlsx")->Data
+read("Book1.xlsx", sheet = 1)->Data
 ggplot(Data, aes(x = Masse, y = Boîte))+
   geom_boxplot(show.legend = FALSE)+
   coord_flip()+
@@ -35,16 +36,16 @@ ggplot(Data, aes(x = Nom, y = Masse))+
   theme_classic()
 ```
 
+## Test de Mann-Whitney
 
-## Test de Mann-Whitney 
+Comparaison entre deux groupes indépendants de 5 araignées et peu de
+données Round 1
 
-Comparaison entre deux groupes indépendants de 5 araignées et peu de données
-Round 1 
+H0 : La quantité de soie produite est la même pour les 2 dispositifs
+H1 : La quantité de soie produite est différente pour les 2 dispositifs 
 
-H0 : La taille de la boite n'impacte pas la quantité de soie produite
-H1 : La taille de la boite impacte la quantité de soie produite
-
-Prédiction : la soie produite dans les grandes boites est plus importante 
+Prédiction : la soie produite dans les grandes boites est plus
+importante
 
 ```{r}
 Data %>.%
@@ -61,45 +62,49 @@ ggplot(data1, aes(x = Boîte, y = Masse))+
 wilcox.test(Masse~ Boîte, 
             data = data1)
   
+wilcox.test(data = data1, Masse ~ Boîte,
+  alternative = "two.side", mu = 0, conf.level = 0.95)
+
 ```
-La p-value est 10 fois supérieur au seuil alpha de 0.05%, on peut rejeter H0 avec confiance, il y a donc une influence de la taille du dispositif sur la quantité de soie produite durant le round 1
+
+La p-value est supérieur au seuil alpha de 0.05%, on ne peut pas rejeter
+H0, il n'y a donc pas d'influence de la taille du dispositif sur la quantité
+de soie produite durant le round 1 
+
+* un test unilatérale a été réalisé avec une p-value de 0.345 comme dans le siegel  
+
+
 
 ## Wilcoxon apparié
 
-comparaison avec mesures appariées, puisque chaque araignée passe successivement dans les deux types de dispositifs
-round 2 & 3
+comparaison avec mesures appariées, puisque chaque araignée passe
+successivement dans les deux types de dispositifs round 2 & 3
 
-H0 : La taille de la boite n'impacte pas la quantité de soie produite
-H1 : La taille de la boite impacte la quantité de soie produite
+H0 : La taille de la boite n'impacte pas la quantité de soie produite H1
+
+: La taille de la boite impacte la quantité de soie produite
 
 Prédiction : la quantité de soie est plus grande dans les grandes boites
 
-
-On fait ici l'hypothèse que l'ordre de passage dans les boites (L->S ou S->L) n'impactes pas la quantité de soie produite
+On fait ici l'hypothèse que l'ordre de passage dans les boites (L-\>S ou
+S-\>L) n'impactes pas la quantité de soie produite
 
 ```{r}
-Data %>.%
-  filter(., Round != 1)%>.%
-  select(., Boîte, Masse, Nom, Round)->data2
+read("Book1.xlsx", sheet = 2)->Data_apparié
+
+Data_apparié %>.%
+  select(., S, L)->data2
 
 
-ggplot(data2, aes(x = Boîte, y = Masse))+
-  geom_boxplot(show.legend = TRUE)+
-  labs(title = "Quantité de soie produite en fonction de la taille de la boîte",
-       x = "Taille de la boîte",
-       y = "Soie produite (mg)") +
-  theme_classic()
-
-wilcox.test(Masse~ Boîte, 
-            data = data1,
+wilcox.test(Data_apparié$L,
+            Data_apparié$S,
             paired = TRUE)
-# je sais plus se que je fais je vais m'arreter la 
 
 ```
 
+0.55 > 0.05 donc on rejette H0, on ne peut pas conclure que la taille du dispositif impacte la quantité de soie produite
 
-
-# En fonction de la taille de l'individus 
+# En fonction de la taille de l'individus
 
 ```{r}
 chart(Data, ~Thorax)+
@@ -111,19 +116,12 @@ chart(Data, ~Thorax)+
 
 ```
 
+## Corélation de pearson
 
-## Corélation de pearson 
+### round 1
 
-### round 1 
+H0 : H1 :
 
-H0 : 
-H1 : 
+### round 2 et 3 en séparant L et S =\> 4 test différents
 
-
-### round 2 et 3 en séparant L et S => 4 test différents 
-
-H0 : 
-H1 : 
-
-
-
+H0 : H1 :
