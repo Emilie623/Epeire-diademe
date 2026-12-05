@@ -12,7 +12,7 @@ library(ggtext)
 
 ```{r}
 SO = 0 + 0 + 0 + 0
-SA = 5 + 5 + 5 + 5
+SA = 3 + 3 + 5 + 5
 LO = 1 + 1 + 0 + 0 
 LA = 4 + 4 + 3 + 3
   
@@ -23,7 +23,7 @@ tab <- matrix(
   byrow = TRUE,
   dimnames = list(
     Taille = c("Small", "Large"),
-    Orbiculaire = c("Orbitale", "Autre")
+    Structure = c("Orbitale", "Autre")
   )
 )
 
@@ -37,7 +37,7 @@ library(ggplot2)
 
 df <- as.data.frame(as.table(tab))
 
-ggplot(df, aes(x = Taille, y = Orbiculaire, fill = Freq)) +
+ggplot(df, aes(x = Taille, y = Structure, fill = Freq)) +
   geom_tile(color = "white", linewidth = 1.5) +
   geom_text(aes(label = Freq), size = 8, fontface = "bold") +
   scale_fill_gradient(low = "#deebf7", high = "#3182bd", guide = "none") +
@@ -69,35 +69,37 @@ H1 :  la structure de la toile et la taille de la boite sont dépendant
 ## Test de McNeamar 
 
 ```{r}
-mcnemar_test(tab)
+library(rstatix)
+
+mcnemar_test(tab)->stat_nemar
 ```
 
 Il y a eu un changement significatif du statut tabagique, χ²(1) = 13.14, p = 0.00029 donc la p value est autement significatif ce qui est très bizard 
 
 ```{r}
-library(rstatix)
 library(ggpubr)
-
 library(tidyr)
 
-mn <- as.data.frame(cbind(LA, LO, SA, SO))
+binom.test(
+  x = tab[1, 2],
+  n = tab[1, 2] + tab[2, 1],
+  p = 0.5,
+  alternative = "two.sided"
+)->stat_bino
 
-pivot_longer(
-  mn,
-  cols = everything(),
-  names_to = "Structure",
-  values_to = "Values"
-)-> mn
+ggbarplot(df, x = "Taille", y = "Freq", fill = "Structure",
+          palette = "simpsons", ylab = "Effectif", xlab = NULL) +
+  labs(subtitle = get_test_label(stat_bino, detailed = TRUE))
 
-stat.test <- mcnemar_test(xtabs(~ Structure + Values, data = tab))
-
-ggbarplot(as.data.frame(table(mn)), x = "Orbitale", y = "Autre", fill = "status",
-          palette = "jco", ylab = "Count", xlab = NULL) +
-  labs(subtitle = get_test_label(stat.test, detailed = TRUE))
+stat_bino
 ```
 
 
+# Biblio 
 
+Numico 
+Datanovia 
+https://www.statology.org/mcnemars-test-r/
 
 
 

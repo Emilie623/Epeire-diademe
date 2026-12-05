@@ -136,48 +136,40 @@ H1 : le coefficient de corrélation dans la population n'est pas nul; il y a de 
 ```{r, Test de normalité}
 #| warning: false
 data_R1
-  select(., Thorax, Masse, Nom)->data_R1_M
+  select(., Thorax, Masse, Nom)->data_R1_T
+  
+car::qqPlot(data_R1_T$Thorax)
+car::qqPlot(data_R1_T$Masse)
 
-car::qqPlot(data_R1_M$Thorax)
-car::qqPlot(data_R1_M$Masse)
-
-data_R1_M %>% shapiro_test(Thorax, Masse)
+data_R1_T %>% shapiro_test(Thorax, Masse)
 
 
 ```
-Les variables ont des distributions normales 
-Le test de shapiro confirme que la normalité est significative 
+Le test de shapiro confirme que la variable masse est normalement distribuée mais pas la variable thorax
 
-Présence d'une valeur abérente, je l'enlève pas comme on a déja que 8 individus..
+Présence d'une valeur de masse abérente (sa suppression ne suffit pas a obtenir une distribution normale, de plus la masse n'est alors plus normale)
+
+=> Test de Spearman
 
 
 ```{r}
 library(ggpubr)
 
+filter(data_R1_T, Nom != "Newton")->Newton
+
 ggscatter(
-  data_R1_M, x = "Thorax", y = "Masse",
+  Newton, x = "Thorax", y = "Masse",
   add = "reg.line", conf.int = TRUE,
   color = "#3a10e4",
   add.params = list(color = "#3a50e0"),
   xlab = "Longeur du thorax", ylab = "Quantité de soie produite"
 ) +
-  stat_cor(method = "pearson")
+  stat_cor(method = "spearman")
 
-
-filter(data_R1_M, Nom != "Newton")->pearson
-
-ggscatter(
-  pearson, x = "Thorax", y = "Masse",
-  add = "reg.line", conf.int = TRUE,
-  color = "#3a10e4",
-  add.params = list(color = "#3a50e0"),
-  xlab = "Longeur du thorax", ylab = "Quantité de soie produite"
-) +
-  stat_cor(method = "pearson")
 
 ```
 
-En supprimant la valeur abérente (Newton de Masse = 7.64) on peut voir apparaitre une corrélation élevée mais la p value de 0.14 ne nous permet de pas de rejeter l'hypothèse nulle 
+En supprimant la valeur abérente (Newton de Masse = 7.64) on peut voir apparaitre une corrélation élevée mais la p value de 0.18 ne nous permet de pas de rejeter l'hypothèse nulle 
 
 Une corrélation élevée est définie comme 0,5 ≤ |r| < 0,7	selon https://numiqo.fr/tutorial/correlation
 
@@ -292,6 +284,9 @@ ggscatter(
 
 0,0 ≤ |r| < 0,1	aucune corrélation
 la p value vaut 1 donc on ne rejette pas H0
+
+
+
 
 
 # Biblio
