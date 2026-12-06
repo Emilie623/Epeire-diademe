@@ -13,14 +13,16 @@ SciViews::R
 library(ggtext)
 library(dplyr)
 library(rstatix)
+library(ggpubr)
 
 read("Book1.xlsx", sheet = 1)->Data
+
 ggplot(Data, aes(x = Masse, y = Boîte))+
   geom_boxplot(show.legend = FALSE)+
   coord_flip()+
   geom_point(shape = 5,
         color = "blue")+
-  labs(title = "Quantité de soie produite en fonction de la taille du dispositif",
+  labs(title = "Quantité de soie produite en fonction de la taille du dispositif n = 10",
        x = "Soie produite (mg)",
        y = "Taille du dispositif") +
   theme_classic()
@@ -113,11 +115,20 @@ chart(Data_apparié, ~Thorax)+
        y = "Effectif") +
   theme(plot.title = element_text(face = "bold", hjust = 0.5))
 
+chart(Data, Thorax~Masse| Round)+
+  geom_point()+
+  labs(title = "Variation de la quantité de soie produite en\nfonction de la taille du cephalothorax",
+       x = "Taille du céphalothorax (cm)",
+       y = "Quantité de soie produite (mg)")+
+  theme(plot.title = element_text(face = "bold", hjust = 0.5))
+
+
 ```
 
 La majorité des individus ont un thorax moins de 0.4 cm ou autours de 0.5cm 
 
 * Data_apparié a été utilisé car il n'y a qu'une occurence de chaque araignées et comme les 2 individus morts n'ont pas été mesuré ce tableau suffit 
+
 
 ## Corrélation de pearson/ Spearman
 
@@ -153,8 +164,7 @@ Présence d'une valeur de masse abérente (sa suppression ne suffit pas a obteni
 
 
 ```{r}
-library(ggpubr)
-
+#| message: false
 filter(data_R1_T, Nom != "Newton")->Newton
 
 ggscatter(
@@ -162,7 +172,7 @@ ggscatter(
   add = "reg.line", conf.int = TRUE,
   color = "#3a10e4",
   add.params = list(color = "#3a50e0"),
-  xlab = "Longeur du thorax", ylab = "Quantité de soie produite"
+  xlab = "Longeur du céphalothorax (cm)", ylab = "Quantité de soie produite (mg)"
 ) +
   stat_cor(method = "spearman")
 
@@ -176,6 +186,11 @@ Une corrélation élevée est définie comme 0,5 ≤ |r| < 0,7	selon https://num
 
 ### round 2 et 3 en séparant L et S =\> 4 test différents
 
+Spearman’s rho) évalue la qualité de la relation entre deux variables et sa capacité à être décrite par une fonction monotone. Il est calculé à partir des valeurs ordonnées de chaque variable, et non des données brutes. Cette méthode est appropriée lorsque les variables sont ordinales ou lorsque les hypothèses de la corrélation de Pearson ne sont pas vérifiées en raison de valeurs aberrantes ou d'une relation non linéaire.
+
+Tau-b de Kendall est un autre coefficient de corrélation non paramétrique qui mesure la force de l'association entre deux variables. Il est considéré comme plus robuste que le rho de Spearman, notamment pour les petits échantillons ou les données comportant de nombreuses corrélations négatives. Le tau-b de Kendall évalue le nombre de paires de données concordantes et discordantes, fournissant un coefficient qui interprète la direction et la force de l'association, à l'instar du rho de Spearman.
+
+
 #### Round 2 boîtes S
 
 H0 a : il n'y a pas de corrélation entre la taille des individus et la quantité de soie produite dans les petites boites 
@@ -185,15 +200,12 @@ H1 a :il y a une corrélation entre la taille des individus et la quantité de s
 ```{r}
 Data%>.%
   filter(., Boîte == "S",
-         Round == 2,
-         )->data_R2_S
-
-ggscatter(
-  data_R2_S, x = "Thorax", y = "Masse",
+         Round == 2)%>.%
+ggscatter(., x = "Thorax", y = "Masse",
   add = "reg.line", conf.int = TRUE,
   color = "#3a10e4",
   add.params = list(color = "#3a50e0"),
-  xlab = "Longeur du thorax", ylab = "Quantité de soie produite"
+  xlab = "Longeur du céphalothorax (cm)", ylab = "Quantité de soie produite (mg)"
 ) +
   stat_cor(method = "kendall")
 
@@ -202,7 +214,6 @@ ggscatter(
 ```
 
 On a 3 points donc l'échantillon est pas dingue et en plus il y a une faible corrélation négative mais c'est vraiment du caca boudin
-
 
 #### Round 2 boîtes L
 
@@ -214,15 +225,13 @@ H1 a : il y a une corrélation entre la taille des individus et la quantité de 
 Data%>.%
   filter(., Boîte == "L",
          Round == 2,
-         )->data_R2_L
-
+         )%>.%
 ggscatter(
-  data_R2_L, x = "Thorax", y = "Masse",
+  ., x = "Thorax", y = "Masse",
   add = "reg.line", conf.int = TRUE,
   color = "#3a10e4",
   add.params = list(color = "#3a50e0"),
-  xlab = "Longeur du thorax", ylab = "Quantité de soie produite"
-) +
+   xlab = "Longeur du céphalothorax (cm)", ylab = "Quantité de soie produite (mg)") +
   stat_cor(method = "kendall")
 
 
@@ -241,15 +250,13 @@ H1 a : il y a une corrélation entre la taille des individus et la quantité de 
 Data%>.%
   filter(., Boîte == "S",
          Round == 3,
-         )->data_R3_S
-
+         )%>.%
 ggscatter(
-  data_R3_S, x = "Thorax", y = "Masse",
+  ., x = "Thorax", y = "Masse",
   add = "reg.line", conf.int = TRUE,
   color = "#3a10e4",
   add.params = list(color = "#3a50e0"),
-  xlab = "Longeur du thorax", ylab = "Quantité de soie produite"
-) +
+   xlab = "Longeur du céphalothorax (cm)", ylab = "Quantité de soie produite (mg)")+
   stat_cor(method = "kendall")
 
 ```
@@ -269,15 +276,13 @@ H1 a : il y a une corrélation entre la taille des individus et la quantité de 
 Data%>.%
   filter(., Boîte == "L",
          Round == 3,
-         )->data_R3_L
-
+         )%>.%
 ggscatter(
-  data_R3_L, x = "Thorax", y = "Masse",
+  ., x = "Thorax", y = "Masse",
   add = "reg.line", conf.int = TRUE,
   color = "#3a10e4",
   add.params = list(color = "#3a50e0"),
-  xlab = "Longeur du thorax", ylab = "Quantité de soie produite"
-) +
+   xlab = "Longeur du céphalothorax (cm)", ylab = "Quantité de soie produite (mg)")+
   stat_cor(method = "kendall")
 
 ```
@@ -286,8 +291,65 @@ ggscatter(
 la p value vaut 1 donc on ne rejette pas H0
 
 
+### Regroupement 
 
+Etant donné les faibles nombres observations je vais regroupé les individus par rounds et puis par type de boîtes pour arrivée à 8 individus
 
+#### Rounds
+
+```{r}
+Data%>.%
+  filter(.,Round == 2,
+         )%>.%
+ggscatter(
+  ., x = "Thorax", y = "Masse",
+  add = "reg.line", conf.int = TRUE,
+  color = "#68b328",
+  add.params = list(color = "#28b32d"),
+   xlab = "Longeur du céphalothorax (cm)", ylab = "Quantité de soie produite (mg)")+
+  stat_cor(method = "kendall")
+
+Data%>.%
+  filter(.,Round == 3,
+         )%>.%
+ggscatter(
+  ., x = "Thorax", y = "Masse",
+  add = "reg.line", conf.int = TRUE,
+  color = "#A42CC9",
+  add.params = list(color = "#D13CE1"),
+   xlab = "Longeur du céphalothorax (cm)", ylab = "Quantité de soie produite (mg)")+
+  stat_cor(method = "kendall")
+```
+
+faible corrémation négative non significative, les corrélations ont exactement les mêmes valeurs malgrés des valeurs de masses différentes entre les 2 rounds 
+
+#### Boîtes
+
+```{r}
+Data%>.%
+  filter(.,Boîte == "S",
+         )%>.%
+ggscatter(
+  ., x = "Thorax", y = "Masse",
+  add = "reg.line", conf.int = TRUE,
+  color = "#68b328",
+  add.params = list(color = "#28b32d"),
+   xlab = "Longeur du céphalothorax (cm)", ylab = "Quantité de soie produite (mg)")+
+  stat_cor(method = "kendall")
+
+Data%>.%
+  filter(.,Boîte == "L",
+         )%>.%
+ggscatter(
+  ., x = "Thorax", y = "Masse",
+  add = "reg.line", conf.int = TRUE,
+  color = "#A42CC9",
+  add.params = list(color = "#D13CE1"),
+   xlab = "Longeur du céphalothorax (cm)", ylab = "Quantité de soie produite (mg)")+
+  stat_cor(method = "kendall")
+```
+
+Dans les petites boîtes ont a une faible corrélation négative alors que dans les grandes ont a une corrélation moyenne positive donc c'est intéressant bie, que non significatif 
 
 # Biblio
 
@@ -299,8 +361,5 @@ Mr Conotte et ces projets en B2 et B3 pour les morceaux de codes
 
 
 
-Spearman’s rho) évalue la qualité de la relation entre deux variables et sa capacité à être décrite par une fonction monotone. Il est calculé à partir des valeurs ordonnées de chaque variable, et non des données brutes. Cette méthode est appropriée lorsque les variables sont ordinales ou lorsque les hypothèses de la corrélation de Pearson ne sont pas vérifiées en raison de valeurs aberrantes ou d'une relation non linéaire.
-
-Tau-b de Kendall est un autre coefficient de corrélation non paramétrique qui mesure la force de l'association entre deux variables. Il est considéré comme plus robuste que le rho de Spearman, notamment pour les petits échantillons ou les données comportant de nombreuses corrélations négatives. Le tau-b de Kendall évalue le nombre de paires de données concordantes et discordantes, fournissant un coefficient qui interprète la direction et la force de l'association, à l'instar du rho de Spearman.
 
 
