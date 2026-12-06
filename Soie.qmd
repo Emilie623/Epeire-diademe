@@ -8,7 +8,7 @@ editor:
 
 # En fonction de la taille de la boite
 
-```{r}
+```{r, importation}
 SciViews::R
 library(ggtext)
 library(dplyr)
@@ -29,7 +29,7 @@ ggplot(Data, aes(x = Masse, y = Boîte))+
 
 ```
 
-```{r}
+```{r, Visualisation}
 ggplot(Data, aes(x = Nom, y = Masse))+
   geom_boxplot(show.legend = FALSE)+
   coord_flip()+
@@ -50,7 +50,7 @@ H1 : La quantité de soie produite est différente pour les 2 dispositifs
 Prédiction : la soie produite dans les grandes boites est plus
 importante
 
-```{r}
+```{r, Mann_Whitney}
 Data %>.%
   filter(., Round == 1)%>.%
   select(., Boîte, Masse)->data_R1
@@ -92,7 +92,7 @@ Prédiction : la quantité de soie est plus grande dans les grandes boites
 On fait ici l'hypothèse que l'ordre de passage dans les boites (L-\>S ou
 S-\>L) n'impactes pas la quantité de soie produite
 
-```{r}
+```{r, Sheet2}
 read("Book1.xlsx", sheet = 2)->Data_apparié
 
 wilcox.test(Data_apparié$L,
@@ -107,7 +107,7 @@ A la main on est au dessus de 5 (14) donc la p-value est >0.1 ce qui correspond
 
 # En fonction de la taille de l'individus
 
-```{r, message=FALSE}
+```{r, Visu_taille,message=FALSE}
 chart(Data_apparié, ~Thorax)+
   geom_histogram()+
   labs(title = "Distribution des tailles d'épeire diadème",
@@ -163,7 +163,7 @@ Présence d'une valeur de masse abérente (sa suppression ne suffit pas a obteni
 => Test de Spearman
 
 
-```{r}
+```{r, R1}
 #| message: false
 filter(data_R1_T, Nom != "Newton")->Newton
 
@@ -172,8 +172,9 @@ ggscatter(
   add = "reg.line", conf.int = TRUE,
   color = "#3a10e4",
   add.params = list(color = "#3a50e0"),
-  xlab = "Longeur du céphalothorax (cm)", ylab = "Quantité de soie produite (mg)"
-) +
+  xlab = "Longeur du céphalothorax (cm)", 
+  ylab = "Quantité de soie produite (mg)",
+  title = "Relation entre les variables durant le premier round, n = 7") +
   stat_cor(method = "spearman")
 
 
@@ -197,7 +198,7 @@ H0 a : il n'y a pas de corrélation entre la taille des individus et la quantit�
 
 H1 a :il y a une corrélation entre la taille des individus et la quantité de soie produite dans les petites boites 
 
-```{r}
+```{r, R2S}
 Data%>.%
   filter(., Boîte == "S",
          Round == 2)%>.%
@@ -205,11 +206,10 @@ ggscatter(., x = "Thorax", y = "Masse",
   add = "reg.line", conf.int = TRUE,
   color = "#3a10e4",
   add.params = list(color = "#3a50e0"),
-  xlab = "Longeur du céphalothorax (cm)", ylab = "Quantité de soie produite (mg)"
-) +
+  xlab = "Longeur du céphalothorax (cm)", 
+  ylab = "Quantité de soie produite (mg)", 
+  title = "Boîte 20x20, Round 2, n = 3") +
   stat_cor(method = "kendall")
-
-
 
 ```
 
@@ -221,7 +221,7 @@ H0 a : il n'y a pas de corrélation entre la taille des individus et la quantit�
 
 H1 a : il y a une corrélation entre la taille des individus et la quantité de soie produite dans les grandes boites
 
-```{r}
+```{r, R2L}
 Data%>.%
   filter(., Boîte == "L",
          Round == 2,
@@ -231,7 +231,9 @@ ggscatter(
   add = "reg.line", conf.int = TRUE,
   color = "#3a10e4",
   add.params = list(color = "#3a50e0"),
-   xlab = "Longeur du céphalothorax (cm)", ylab = "Quantité de soie produite (mg)") +
+  xlab = "Longeur du céphalothorax (cm)", 
+  ylab = "Quantité de soie produite (mg)", 
+  title = "Boîte 40x40, Round 2, n = 5") +
   stat_cor(method = "kendall")
 
 
@@ -246,7 +248,7 @@ H0 a : il n'y a pas de corrélation entre la taille des individus et la quantit�
 
 H1 a : il y a une corrélation entre la taille des individus et la quantité de soie produite dans les petites boites
 
-```{r}
+```{r, R3S}
 Data%>.%
   filter(., Boîte == "S",
          Round == 3,
@@ -256,7 +258,9 @@ ggscatter(
   add = "reg.line", conf.int = TRUE,
   color = "#3a10e4",
   add.params = list(color = "#3a50e0"),
-   xlab = "Longeur du céphalothorax (cm)", ylab = "Quantité de soie produite (mg)")+
+   xlab = "Longeur du céphalothorax (cm)",  
+  ylab = "Quantité de soie produite (mg)", 
+  title = "Boîte 20x20, Round 3, n = 5")+
   stat_cor(method = "kendall")
 
 ```
@@ -272,7 +276,7 @@ H0 a : il n'y a pas de corrélation entre la taille des individus et la quantit�
 
 H1 a : il y a une corrélation entre la taille des individus et la quantité de soie produite dans les grandes boites
 
-```{r}
+```{r, R3L}
 Data%>.%
   filter(., Boîte == "L",
          Round == 3,
@@ -282,7 +286,9 @@ ggscatter(
   add = "reg.line", conf.int = TRUE,
   color = "#3a10e4",
   add.params = list(color = "#3a50e0"),
-   xlab = "Longeur du céphalothorax (cm)", ylab = "Quantité de soie produite (mg)")+
+   xlab = "Longeur du céphalothorax (cm)",  
+  ylab = "Quantité de soie produite (mg)", 
+  title = "Boîte 40x40, Round 3, n = 3")+
   stat_cor(method = "kendall")
 
 ```
@@ -297,7 +303,7 @@ Etant donné les faibles nombres observations je vais regroupé les individus pa
 
 #### Rounds
 
-```{r}
+```{r, R}
 Data%>.%
   filter(.,Round == 2,
          )%>.%
@@ -306,7 +312,9 @@ ggscatter(
   add = "reg.line", conf.int = TRUE,
   color = "#68b328",
   add.params = list(color = "#28b32d"),
-   xlab = "Longeur du céphalothorax (cm)", ylab = "Quantité de soie produite (mg)")+
+   xlab = "Longeur du céphalothorax (cm)",  
+  ylab = "Quantité de soie produite (mg)", 
+  title = "Round 2, n = 8")+
   stat_cor(method = "kendall")
 
 Data%>.%
@@ -317,7 +325,9 @@ ggscatter(
   add = "reg.line", conf.int = TRUE,
   color = "#A42CC9",
   add.params = list(color = "#D13CE1"),
-   xlab = "Longeur du céphalothorax (cm)", ylab = "Quantité de soie produite (mg)")+
+   xlab = "Longeur du céphalothorax (cm)",  
+  ylab = "Quantité de soie produite (mg)", 
+  title = "Round 3, n = 8")+
   stat_cor(method = "kendall")
 ```
 
@@ -325,7 +335,7 @@ faible corrémation négative non significative, les corrélations ont exactemen
 
 #### Boîtes
 
-```{r}
+```{r, SL}
 Data%>.%
   filter(.,Boîte == "S",
          )%>.%
@@ -334,7 +344,9 @@ ggscatter(
   add = "reg.line", conf.int = TRUE,
   color = "#68b328",
   add.params = list(color = "#28b32d"),
-   xlab = "Longeur du céphalothorax (cm)", ylab = "Quantité de soie produite (mg)")+
+   xlab = "Longeur du céphalothorax (cm)",  
+  ylab = "Quantité de soie produite (mg)", 
+  title = "Boîte 20x20, n = 8")+
   stat_cor(method = "kendall")
 
 Data%>.%
@@ -345,11 +357,32 @@ ggscatter(
   add = "reg.line", conf.int = TRUE,
   color = "#A42CC9",
   add.params = list(color = "#D13CE1"),
-   xlab = "Longeur du céphalothorax (cm)", ylab = "Quantité de soie produite (mg)")+
+   xlab = "Longeur du céphalothorax (cm)",  
+  ylab = "Quantité de soie produite (mg)", 
+  title = "Boîte 40x40, n = 3")+
   stat_cor(method = "kendall")
 ```
 
 Dans les petites boîtes ont a une faible corrélation négative alors que dans les grandes ont a une corrélation moyenne positive donc c'est intéressant bie, que non significatif 
+
+
+## Résumé
+
+```{r}
+tribble(~Test, ~R, ~p_value,
+        "R1", 0.58, 0.175,
+        "R2_S", -1, 0.33,
+        "R2_L", 0.4, 0.483,
+        "R3_S", 0, 1, 
+        "R3_L", 0.33, 1,
+        "R2", -0.036, 0.9,
+        "R3", -0.036, 0.9,
+        "S", -0.17, 0.423,
+        "L", 0.34, 0.122
+)%>.%
+knitr::kable(., align = "cc")
+
+```
 
 # Biblio
 
