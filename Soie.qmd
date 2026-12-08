@@ -104,7 +104,9 @@ A la main on est au dessus de 5 (14) donc la p-value est >0.1 ce qui correspond
 # En fonction de la taille de l'individus
 
 ```{r, Visu_taille,message=FALSE}
-chart(Data_apparié, ~Thorax)+
+Data%>.%
+  filter(., Round == 1)%>.%
+chart(., ~Thorax)+
   geom_histogram()+
   labs(title = "Distribution des tailles d'épeire diadème",
        x = "Taille du céphalothorax (cm)",
@@ -122,8 +124,6 @@ chart(Data, Thorax~Masse| Round)+
 ```
 
 La majorité des individus ont un thorax moins de 0.4 cm ou autours de 0.5cm 
-
-* Data_apparié a été utilisé car il n'y a qu'une occurence de chaque araignées et comme les 2 individus morts n'ont pas été mesuré ce tableau suffit 
 
 
 ## Corrélation de pearson/ Spearman
@@ -152,12 +152,7 @@ data_R1_T %>% shapiro_test(Thorax, Masse)
 
 
 ```
-Le test de shapiro confirme que la variable masse est normalement distribuée mais pas la variable thorax
-
-Présence d'une valeur de masse abérente (sa suppression ne suffit pas a obtenir une distribution normale, de plus la masse n'est alors plus normale)
-
-=> Test de Spearman
-
+Le test de shapiro confirme que les variables sont normalement distribuée
 
 ```{r, R1}
 #| message: false
@@ -171,12 +166,12 @@ ggscatter(
   xlab = "Longeur du céphalothorax (cm)", 
   ylab = "Quantité de soie produite (mg)",
   title = "Relation entre les variables durant le premier round, n = 7") +
-  stat_cor(method = "spearman")
+  stat_cor(method = "pearson")
 
 
 ```
 
-En supprimant la valeur abérente (Newton de Masse = 7.64) on peut voir apparaitre une corrélation élevée mais la p value de 0.18 ne nous permet de pas de rejeter l'hypothèse nulle 
+En supprimant la valeur abérente (Newton de Masse = 7.64) on peut voir apparaitre une corrélation élevée mais la p value de 0.089 ne nous permet de pas de rejeter l'hypothèse nulle 
 
 Une corrélation élevée est définie comme 0,5 ≤ |r| < 0,7	selon https://numiqo.fr/tutorial/correlation
 
@@ -366,7 +361,7 @@ Dans les petites boîtes ont a une faible corrélation négative alors que dans 
 
 ```{r}
 tribble(~Test, ~R, ~p_value,
-        "R1", 0.58, 0.175,
+        "R1", 0.6, 0.089,
         "R2_S", -1, 0.33,
         "R2_L", 0.4, 0.483,
         "R3_S", 0, 1, 
