@@ -306,7 +306,7 @@ ggscatter(
    xlab = "Longeur du céphalothorax (cm)",  
   ylab = "Quantité de soie produite (mg)", 
   title = "Round 2, n = 8")+
-  stat_cor(method = "kendall")
+  stat_cor(method = "spearman")
 
 Data%>.%
   filter(.,Round == 3,
@@ -319,10 +319,11 @@ ggscatter(
    xlab = "Longeur du céphalothorax (cm)",  
   ylab = "Quantité de soie produite (mg)", 
   title = "Round 3, n = 8")+
-  stat_cor(method = "kendall")
+  stat_cor(method = "spearman")
 ```
 
-faible corrémation négative non significative, les corrélations ont exactement les mêmes valeurs malgrés des valeurs de masses différentes entre les 2 rounds 
+R2 : faible corrémation négative non significative;
+R3 : faible corrélation positive non significative 
 
 #### Boîtes
 
@@ -337,8 +338,8 @@ ggscatter(
   add.params = list(color = "#28b32d"),
    xlab = "Longeur du céphalothorax (cm)",  
   ylab = "Quantité de soie produite (mg)", 
-  title = "Boîte 20x20, n = 8")+
-  stat_cor(method = "kendall")
+  title = "Boîte 20x20, n = 13")+
+  stat_cor(method = "spearman")
 
 Data%>.%
   filter(.,Boîte == "L",
@@ -350,8 +351,8 @@ ggscatter(
   add.params = list(color = "#D13CE1"),
    xlab = "Longeur du céphalothorax (cm)",  
   ylab = "Quantité de soie produite (mg)", 
-  title = "Boîte 40x40, n = 3")+
-  stat_cor(method = "kendall")
+  title = "Boîte 40x40, n = 13")+
+  stat_cor(method = "spearman")
 ```
 
 Dans les petites boîtes ont a une faible corrélation négative alors que dans les grandes ont a une corrélation moyenne positive donc c'est intéressant bie, que non significatif 
@@ -372,6 +373,7 @@ tribble(~Test, ~R, ~p_value,
         "L", 0.34, 0.122
 )%>.%
 knitr::kable(., align = "cc")
+# corr de kendal pr les 4 dernières valeurs 
 
 ```
 
