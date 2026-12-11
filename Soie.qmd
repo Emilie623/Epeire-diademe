@@ -30,10 +30,10 @@ ggplot(data_R1, aes(x = Boîte, y = Masse))+
   geom_point(aes(x = "L", y = 0.392),
            color = "red",
            size = 2)+
-  labs(title = "Quantité de soie produite en fonction de la taille \nde la boîte, Round 1, n = 10",
+  labs(title = "Masse de soie produite en fonction de la taille \nde la boîte, Round 1, n = 10",
        x = "Taille de la boîte",
        y = "Soie produite (mg)") +
-  theme_classic()
+  theme_minimal()
 
 filter(Data, Round != 1)%>.%
 ggplot(., aes(x = Masse, y = Boîte))+
@@ -44,9 +44,10 @@ ggplot(., aes(x = Masse, y = Boîte))+
   geom_point(aes(x = 3.04666667, y = "L"),
              color = "red",
              size = 2)+
-  labs(title = "Quantité de soie produite en fonction de la taille\n  du dispositif, Round 2 & 3, n = 20",
+  labs(title = "Masse de soie produite en fonction de la taille\n  du dispositif, Round 2 & 3, n = 20",
        x = "Soie produite (mg)",
-       y = "Taille du dispositif") 
+       y = "Taille du dispositif") +
+  theme_minimal()
 
 ```
 
@@ -57,10 +58,10 @@ ggplot(., aes(x = Masse, y = Boîte))+
 ggplot(Data, aes(x = Nom, y = Masse))+
   geom_boxplot(show.legend = FALSE)+
   coord_flip()+
-  labs(title = "Quantité de soie produite en fonction de l'individus",
+  labs(title = "Masse de soie produite en fonction de l'individus",
        x = "Soie produite (mg)",
        y = "Araignées") +
-  theme_classic()
+  theme_minimal()
 ```
 
 ## Test de Mann-Whitney
@@ -68,8 +69,8 @@ ggplot(Data, aes(x = Nom, y = Masse))+
 Comparaison entre deux groupes indépendants de 5 araignées et peu de
 données Round 1
 
-H0 : La quantité de soie produite est la même pour les 2 dispositifs
-H1 : La quantité de soie produite est différente pour les 2 dispositifs 
+H0 : La Masse de soie produite est la même pour les 2 dispositifs
+H1 : La Masse de soie produite est différente pour les 2 dispositifs 
 
 Prédiction : la soie produite dans les grandes boites est plus
 importante
@@ -82,7 +83,7 @@ wilcox.test(data = data_R1, Masse ~ Boîte,
 ```
 
 La p-value est supérieur au seuil alpha de 0.05%, on ne peut pas rejeter
-H0, on ne peut pas conclure qu'il y a une influence de la taille du dispositif sur la quantité de soie produite durant le round 1 
+H0, on ne peut pas conclure qu'il y a une influence de la taille du dispositif sur la Masse de soie produite durant le round 1 
 
 * un test unilatérale a été réalisé avec une p-value de 0.345 comme dans le siegel  (à la main)
 
@@ -93,14 +94,14 @@ H0, on ne peut pas conclure qu'il y a une influence de la taille du dispositif s
 comparaison avec mesures appariées, puisque chaque araignée passe
 successivement dans les deux types de dispositifs round 2 & 3
 
-H0 : La taille de la boite n'impacte pas la quantité de soie produite 
+H0 : La taille de la boite n'impacte pas la Masse de soie produite 
 
-H1 : La taille de la boite impacte la quantité de soie produite
+H1 : La taille de la boite impacte la Masse de soie produite
 
-Prédiction : la quantité de soie est plus grande dans les grandes boites
+Prédiction : la Masse de soie est plus grande dans les grandes boites
 
 On fait ici l'hypothèse que l'ordre de passage dans les boites (L-\>S ou
-S-\>L) n'impactes pas la quantité de soie produite
+S-\>L) n'impactes pas la Masse de soie produite
 
 ```{r, Sheet2}
 read("Book1.xlsx", sheet = 2)->Data_apparié
@@ -111,7 +112,7 @@ wilcox.test(Data_apparié$L,
 
 ```
 
-0.547 > 0.05 donc on rejette H0, on ne peut pas conclure que la taille du dispositif impacte la quantité de soie produite
+0.547 > 0.05 donc on rejette H0, on ne peut pas conclure que la taille du dispositif impacte la Masse de soie produite
 
 A la main on est au dessus de 5 (14) donc la p-value est >0.1 ce qui correspond 
 
@@ -125,14 +126,16 @@ chart(., ~Thorax)+
   labs(title = "Distribution des tailles d'épeire diadème",
        x = "Taille du céphalothorax (cm)",
        y = "Effectif") +
-  theme(plot.title = element_text(face = "bold", hjust = 0.5))
+  theme(plot.title = element_text(face = "bold", hjust = 0.5))+
+  theme_minimal()
 
 chart(Data, Thorax~Masse| Round)+
   geom_point()+
-  labs(title = "Variation de la quantité de soie produite en\nfonction de la taille du cephalothorax",
+  labs(title = "Variation de la Masse de soie produite en\nfonction de la taille du cephalothorax",
        x = "Taille du céphalothorax (cm)",
-       y = "Quantité de soie produite (mg)")+
-  theme(plot.title = element_text(face = "bold", hjust = 0.5))
+       y = "Masse de soie produite (mg)")+
+  theme(plot.title = element_text(face = "bold", hjust = 0.5))+
+  theme_minimal()
 
 
 ```
@@ -158,17 +161,14 @@ selon https://numiqo.fr/tutorial/correlation
 
 ### round 1
 
-H0 : le coefficient de corrélation dans la population est nul; il n'y a pas de relation linéaire entre la taille des individus et la quantité de soie produite
+H0 : le coefficient de corrélation dans la population est nul; il n'y a pas de relation linéaire entre la taille des individus et la Masse de soie produite
 
-H1 : le coefficient de corrélation dans la population n'est pas nul; il y a de relation linéaire entre la taille des individus et la quantité de soie produite
+H1 : le coefficient de corrélation dans la population n'est pas nul; il y a de relation linéaire entre la taille des individus et la Masse de soie produite
 
 ```{r, Test de normalité}
 #| warning: false
 data_R1
   select(., Thorax, Masse, Nom)->data_R1_T
-  
-car::qqPlot(data_R1_T$Thorax)
-car::qqPlot(data_R1_T$Masse)
 
 data_R1_T %>% shapiro_test(Thorax, Masse)
 
@@ -186,8 +186,8 @@ ggscatter(
   add = "reg.line", conf.int = TRUE,
   color = "#3a10e4",
   add.params = list(color = "#3a50e0"),
-  xlab = "Longeur du céphalothorax (cm)", 
-  ylab = "Quantité de soie produite (mg)",
+  xlab = "Largeur du céphalothorax (cm)", 
+  ylab = "Masse de soie produite (mg)",
   title = "Relation entre les variables durant le premier round, n = 8") +
   stat_cor(method = "spearman")
 
@@ -205,9 +205,9 @@ Tau-b de Kendall est un autre coefficient de corrélation non paramétrique qui 
 
 #### Round 2 boîtes S
 
-H0 : il n'y a pas de corrélation entre la taille des individus et la quantité de soie produite dans les petites boites 
+H0 : il n'y a pas de corrélation entre la taille des individus et la Masse de soie produite dans les petites boites 
 
-H1 :il y a une corrélation entre la taille des individus et la quantité de soie produite dans les petites boites 
+H1 :il y a une corrélation entre la taille des individus et la Masse de soie produite dans les petites boites 
 
 ```{r, R2S}
 Data%>.%
@@ -217,8 +217,8 @@ ggscatter(., x = "Thorax", y = "Masse",
   add = "reg.line", conf.int = TRUE,
   color = "#3a10e4",
   add.params = list(color = "#3a50e0"),
-  xlab = "Longeur du céphalothorax (cm)", 
-  ylab = "Quantité de soie produite (mg)", 
+  xlab = "Largeur du céphalothorax (cm)", 
+  ylab = "Masse de soie produite (mg)", 
   title = "Boîte 20x20, Round 2, n = 3") +
   stat_cor(method = "kendall")
 
@@ -228,9 +228,9 @@ On a 3 points donc l'échantillon est pas dingue et en plus il y a une faible co
 
 #### Round 2 boîtes L
 
-H0 : il n'y a pas de corrélation entre la taille des individus et la quantité de soie produite dans les grandes boites
+H0 : il n'y a pas de corrélation entre la taille des individus et la Masse de soie produite dans les grandes boites
 
-H1 : il y a une corrélation entre la taille des individus et la quantité de soie produite dans les grandes boites
+H1 : il y a une corrélation entre la taille des individus et la Masse de soie produite dans les grandes boites
 
 ```{r, R2L}
 Data%>.%
@@ -242,8 +242,8 @@ ggscatter(
   add = "reg.line", conf.int = TRUE,
   color = "#3a10e4",
   add.params = list(color = "#3a50e0"),
-  xlab = "Longeur du céphalothorax (cm)", 
-  ylab = "Quantité de soie produite (mg)", 
+  xlab = "Largeur du céphalothorax (cm)", 
+  ylab = "Masse de soie produite (mg)", 
   title = "Boîte 40x40, Round 2, n = 5") +
   stat_cor(method = "kendall")
 
@@ -255,9 +255,9 @@ La p value est non significative au seuil alpha, on ne rejette pas H0
 
 #### Round 3 boîtes S
 
-H0 : il n'y a pas de corrélation entre la taille des individus et la quantité de soie produite dans les petites boites 
+H0 : il n'y a pas de corrélation entre la taille des individus et la Masse de soie produite dans les petites boites 
 
-H1 : il y a une corrélation entre la taille des individus et la quantité de soie produite dans les petites boites
+H1 : il y a une corrélation entre la taille des individus et la Masse de soie produite dans les petites boites
 
 ```{r, R3S}
 Data%>.%
@@ -269,8 +269,8 @@ ggscatter(
   add = "reg.line", conf.int = TRUE,
   color = "#3a10e4",
   add.params = list(color = "#3a50e0"),
-   xlab = "Longeur du céphalothorax (cm)",  
-  ylab = "Quantité de soie produite (mg)", 
+   xlab = "Largeur du céphalothorax (cm)",  
+  ylab = "Masse de soie produite (mg)", 
   title = "Boîte 20x20, Round 3, n = 5")+
   stat_cor(method = "kendall")
 
@@ -283,9 +283,9 @@ avec le spearman on a une faible corrélation (0.1), la p value est meilleur
 
 #### Round 3 boîtes L
 
-H0 : il n'y a pas de corrélation entre la taille des individus et la quantité de soie produite dans les grandes boites
+H0 : il n'y a pas de corrélation entre la taille des individus et la Masse de soie produite dans les grandes boites
 
-H1 : il y a une corrélation entre la taille des individus et la quantité de soie produite dans les grandes boites
+H1 : il y a une corrélation entre la taille des individus et la Masse de soie produite dans les grandes boites
 
 ```{r, R3L}
 Data%>.%
@@ -297,8 +297,8 @@ ggscatter(
   add = "reg.line", conf.int = TRUE,
   color = "#3a10e4",
   add.params = list(color = "#3a50e0"),
-   xlab = "Longeur du céphalothorax (cm)",  
-  ylab = "Quantité de soie produite (mg)", 
+   xlab = "Largeur du céphalothorax (cm)",  
+  ylab = "Masse de soie produite (mg)", 
   title = "Boîte 40x40, Round 3, n = 3")+
   stat_cor(method = "kendall")
 
@@ -343,8 +343,8 @@ ggscatter(
   add = "reg.line", conf.int = TRUE,
   color = "#68b328",
   add.params = list(color = "#28b32d"),
-   xlab = "Longeur du céphalothorax (cm)",  
-  ylab = "Quantité de soie produite (mg)", 
+   xlab = "Largeur du céphalothorax (cm)",  
+  ylab = "Masse de soie produite (mg)", 
   title = "Round 2, n = 8")+
   stat_cor(method = "spearman")
 
@@ -356,8 +356,8 @@ ggscatter(
   add = "reg.line", conf.int = TRUE,
   color = "#A42CC9",
   add.params = list(color = "#D13CE1"),
-   xlab = "Longeur du céphalothorax (cm)",  
-  ylab = "Quantité de soie produite (mg)", 
+   xlab = "Largeur du céphalothorax (cm)",  
+  ylab = "Masse de soie produite (mg)", 
   title = "Round 3, n = 8")+
   stat_cor(method = "spearman")
 ```
@@ -366,60 +366,6 @@ Les distributions ne sont pas normale donc c'est un spearman qui est choisit
 R2 : faible corrémation négative non significative;
 R3 : faible corrélation positive non significative 
 
-#### Boîtes
-
-```{r}
-Data%>.%
-  filter(.,Boîte == "S",
-         )-> S
-Data%>.%
-  filter(.,Boîte == "L",
-         )-> L
-
-shapiro_test(S, Thorax, Masse)
-shapiro_test(L, Thorax, Masse)
-
-```
-
-S : une des 2 est pas normale
-L : la distribution est pas normale (> 0.05)
-
-
-```{r, SL}
-Data%>.%
-  filter(.,Boîte == "S",
-         )%>.%
-shapiro_test(., Thorax, Masse)
-  
-ggscatter(
-  ., x = "Thorax", y = "Masse",
-  add = "reg.line", conf.int = TRUE,
-  color = "#68b328",
-  add.params = list(color = "#28b32d"),
-   xlab = "Longeur du céphalothorax (cm)",  
-  ylab = "Quantité de soie produite (mg)", 
-  title = "Boîte 20x20, n = 13")+
-  stat_cor(method = "spearman")
-
-Data%>.%
-  filter(.,Boîte == "L",
-         )%>.%
-ggscatter(
-  ., x = "Thorax", y = "Masse",
-  add = "reg.line", conf.int = TRUE,
-  color = "#A42CC9",
-  add.params = list(color = "#D13CE1"),
-   xlab = "Longeur du céphalothorax (cm)",  
-  ylab = "Quantité de soie produite (mg)", 
-  title = "Boîte 40x40, n = 13")+
-  stat_cor(method = "spearman")
-```
-
-l'une des distributions est normale mais l'autre pas 
-
-Dans les petites boîtes ont a une faible corrélation négative alors que dans les grandes ont a une corrélation moyenne positive donc c'est intéressant bie, que non significatif 
-
-
 
 # Biblio
 
@@ -427,6 +373,8 @@ Datanovia.com pour le code R
 Numiqo.fr pour la compréhension du test
 Siegel pour la vérification des tests à la main
 Mr Conotte et ces projets en B2 et B3 pour les morceaux de codes
+
+copilot pour le code en vraiiiiii
 
 
 
