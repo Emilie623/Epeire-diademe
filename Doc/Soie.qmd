@@ -14,8 +14,9 @@ library(ggtext)
 library(dplyr)
 library(rstatix)
 library(ggpubr)
+library(gridExtra)
 
-read("Book1.xlsx", sheet = 1)->Data
+read("../Book1.xlsx", sheet = 1)->Data
 ```
 
 ```{r Boxplot}
@@ -27,10 +28,11 @@ Data %>.%
 
 ggplot(data_R1, aes(x = Boîte, y = Masse))+
   geom_boxplot(show.legend = FALSE)+
+  geom_point(color = "#667303", size = 2)+
   geom_point(aes(x = "L", y = 0.392),
-           color = "red",
+           color = "#f28705",
            size = 2)+
-  labs(title = "Masse de soie produite en fonction de la taille \nde la boîte, Round 1, n = 10",
+  labs(title = "Masse de soie produite en fonction de la taille de la boîte\nRound 1, n = 10",
        x = "Taille de la boîte",
        y = "Soie produite (mg)") +
   theme_minimal()
@@ -39,10 +41,9 @@ filter(Data, Round != 1)%>.%
 ggplot(., aes(x = Masse, y = Boîte))+
   geom_boxplot(show.legend = FALSE)+
   coord_flip()+
-  geom_point(shape = 5,
-        color = "blue")+
+  geom_point(color = "#667303")+
   geom_point(aes(x = 3.04666667, y = "L"),
-             color = "red",
+             color = "#f28705",
              size = 2)+
   labs(title = "Masse de soie produite en fonction de la taille\n  du dispositif, Round 2 & 3, n = 20",
        x = "Soie produite (mg)",
@@ -78,7 +79,25 @@ importante
 ```{r, Mann_Whitney}
 
 wilcox.test(data = data_R1, Masse ~ Boîte,
-  alternative = "two.side", mu = 0, conf.level = 0.95)
+  alternative = "two.side", mu = 0, conf.level = 0.95)->Mann
+Mann$p.value <- round(Mann$p.value, 2)
+
+#png(
+#  filename = "Résultat_Mann.png",
+#  width = 2400,
+#  height = 1400,
+#  res = 600
+#)
+
+#grid.newpage()
+
+#grid.table(
+#  data.frame(
+#    Test = "Test de Wilcoxon",
+#    Statistique = Mann$statistic,
+#    p_value = Mann$p.value
+#  )
+#)
 
 ```
 
@@ -104,11 +123,11 @@ On fait ici l'hypothèse que l'ordre de passage dans les boites (L-\>S ou
 S-\>L) n'impactes pas la Masse de soie produite
 
 ```{r, Sheet2}
-read("Book1.xlsx", sheet = 2)->Data_apparié
+read("../Book1.xlsx", sheet = 2)->Data_apparié
 
 wilcox.test(Data_apparié$L,
             Data_apparié$S,
-            paired = TRUE)
+            paired = TRUE)->wilcox
 
 ```
 
@@ -120,22 +139,23 @@ A la main on est au dessus de 5 (14) donc la p-value est >0.1 ce qui correspond
 
 ```{r, Visu_taille,message=FALSE}
 Data%>.%
-  filter(., Round == 1)%>.%
-chart(., ~Thorax)+
+  filter(., Round == 1)->R1
+chart(R1, ~Thorax)+
   geom_histogram()+
   labs(title = "Distribution des tailles d'épeire diadème",
        x = "Taille du céphalothorax (cm)",
        y = "Effectif") +
+  theme_minimal()+
   theme(plot.title = element_text(face = "bold", hjust = 0.5))+
-  theme_minimal()
+
 
 chart(Data, Thorax~Masse| Round)+
   geom_point()+
   labs(title = "Variation de la Masse de soie produite en\nfonction de la taille du cephalothorax",
        x = "Taille du céphalothorax (cm)",
        y = "Masse de soie produite (mg)")+
-  theme(plot.title = element_text(face = "bold", hjust = 0.5))+
-  theme_minimal()
+  theme_minimal()+
+  theme(plot.title = element_text(face = "bold", hjust = 0.5))
 
 
 ```
@@ -168,7 +188,7 @@ H1 : le coefficient de corrélation dans la population n'est pas nul; il y a de 
 ```{r, Test de normalité}
 #| warning: false
 data_R1
-  select(., Thorax, Masse, Nom)->data_R1_T
+  select(., Thorax, Masse, Nom, Erreur)->data_R1_T
 
 data_R1_T %>% shapiro_test(Thorax, Masse)
 
@@ -184,136 +204,23 @@ Pas normal !
 ggscatter(
   data_R1_T, x = "Thorax", y = "Masse",
   add = "reg.line", conf.int = TRUE,
-  color = "#3a10e4",
-  add.params = list(color = "#3a50e0"),
+  color = "#f28705",
+  add.params = list(color = "bisque2"),
   xlab = "Largeur du céphalothorax (cm)", 
   ylab = "Masse de soie produite (mg)",
-  title = "Relation entre les variables durant le premier round, n = 8") +
+  title = "Corrélation de Spearman\nRound 1, n = 10")+
+  geom_errorbar(aes(xmin = Thorax - 0.0005,
+                    xmax = Thorax + 0.0005), height = 0.05, colour = "black")+
+  
+  geom_errorbar(aes(ymin = Masse - Erreur,
+                    ymax = Masse + Erreur), width = 0.005, colour = "black") +
   stat_cor(method = "spearman")
-
 
 ```
 
 On peut voir apparaitre une faible corrélation mais la p value ne nous permet de pas de rejeter l'hypothèse nulle 
 
-### round 2 et 3 en séparant L et S =\> 4 test différents
-
-Spearman’s rho) évalue la qualité de la relation entre deux variables et sa capacité à être décrite par une fonction monotone. Il est calculé à partir des valeurs ordonnées de chaque variable, et non des données brutes. Cette méthode est appropriée lorsque les variables sont ordinales ou lorsque les hypothèses de la corrélation de Pearson ne sont pas vérifiées en raison de valeurs aberrantes ou d'une relation non linéaire.
-
-Tau-b de Kendall est un autre coefficient de corrélation non paramétrique qui mesure la force de l'association entre deux variables. Il est considéré comme plus robuste que le rho de Spearman, notamment pour les petits échantillons ou les données comportant de nombreuses corrélations négatives. Le tau-b de Kendall évalue le nombre de paires de données concordantes et discordantes, fournissant un coefficient qui interprète la direction et la force de l'association, à l'instar du rho de Spearman.
-
-
-#### Round 2 boîtes S
-
-H0 : il n'y a pas de corrélation entre la taille des individus et la Masse de soie produite dans les petites boites 
-
-H1 :il y a une corrélation entre la taille des individus et la Masse de soie produite dans les petites boites 
-
-```{r, R2S}
-Data%>.%
-  filter(., Boîte == "S",
-         Round == 2)%>.%
-ggscatter(., x = "Thorax", y = "Masse",
-  add = "reg.line", conf.int = TRUE,
-  color = "#3a10e4",
-  add.params = list(color = "#3a50e0"),
-  xlab = "Largeur du céphalothorax (cm)", 
-  ylab = "Masse de soie produite (mg)", 
-  title = "Boîte 20x20, Round 2, n = 3") +
-  stat_cor(method = "kendall")
-
-```
-
-On a 3 points donc l'échantillon est pas dingue et en plus il y a une faible corrélation négative mais c'est vraiment du caca boudin
-
-#### Round 2 boîtes L
-
-H0 : il n'y a pas de corrélation entre la taille des individus et la Masse de soie produite dans les grandes boites
-
-H1 : il y a une corrélation entre la taille des individus et la Masse de soie produite dans les grandes boites
-
-```{r, R2L}
-Data%>.%
-  filter(., Boîte == "L",
-         Round == 2,
-         )%>.%
-ggscatter(
-  ., x = "Thorax", y = "Masse",
-  add = "reg.line", conf.int = TRUE,
-  color = "#3a10e4",
-  add.params = list(color = "#3a50e0"),
-  xlab = "Largeur du céphalothorax (cm)", 
-  ylab = "Masse de soie produite (mg)", 
-  title = "Boîte 40x40, Round 2, n = 5") +
-  stat_cor(method = "kendall")
-
-
-```
-
-0,3 ≤ |r| < 0,5	corrélation moyenne
-La p value est non significative au seuil alpha, on ne rejette pas H0
-
-#### Round 3 boîtes S
-
-H0 : il n'y a pas de corrélation entre la taille des individus et la Masse de soie produite dans les petites boites 
-
-H1 : il y a une corrélation entre la taille des individus et la Masse de soie produite dans les petites boites
-
-```{r, R3S}
-Data%>.%
-  filter(., Boîte == "S",
-         Round == 3,
-         )%>.%
-ggscatter(
-  ., x = "Thorax", y = "Masse",
-  add = "reg.line", conf.int = TRUE,
-  color = "#3a10e4",
-  add.params = list(color = "#3a50e0"),
-   xlab = "Largeur du céphalothorax (cm)",  
-  ylab = "Masse de soie produite (mg)", 
-  title = "Boîte 20x20, Round 3, n = 5")+
-  stat_cor(method = "kendall")
-
-```
-
-0,0 ≤ |r| < 0,1	aucune corrélation
-Non significatif au seuil alpha 
-
-avec le spearman on a une faible corrélation (0.1), la p value est meilleur
-
-#### Round 3 boîtes L
-
-H0 : il n'y a pas de corrélation entre la taille des individus et la Masse de soie produite dans les grandes boites
-
-H1 : il y a une corrélation entre la taille des individus et la Masse de soie produite dans les grandes boites
-
-```{r, R3L}
-Data%>.%
-  filter(., Boîte == "L",
-         Round == 3,
-         )%>.%
-ggscatter(
-  ., x = "Thorax", y = "Masse",
-  add = "reg.line", conf.int = TRUE,
-  color = "#3a10e4",
-  add.params = list(color = "#3a50e0"),
-   xlab = "Largeur du céphalothorax (cm)",  
-  ylab = "Masse de soie produite (mg)", 
-  title = "Boîte 40x40, Round 3, n = 3")+
-  stat_cor(method = "kendall")
-
-```
-
-0,0 ≤ |r| < 0,1	aucune corrélation
-
-la p value vaut 1 donc on ne rejette pas H0
-
-
-### Regroupement 
-
-Etant donné les faibles nombres observations je vais regroupé les individus par rounds et puis par type de boîtes pour arrivée à 8 individus
-
-#### Rounds
+### Rounds 2 & 3
 
 ```{r}
 #| warning: false
@@ -341,11 +248,15 @@ Data%>.%
 ggscatter(
   ., x = "Thorax", y = "Masse",
   add = "reg.line", conf.int = TRUE,
-  color = "#68b328",
-  add.params = list(color = "#28b32d"),
+  color = "#f28705",
+  add.params = list(color = "bisque2"),
    xlab = "Largeur du céphalothorax (cm)",  
   ylab = "Masse de soie produite (mg)", 
-  title = "Round 2, n = 8")+
+  title = "Corrélation de Spearman\nRound 2, n = 8")+
+  geom_errorbar(aes(xmin = Thorax - 0.0005,
+                    xmax = Thorax + 0.0005), width = 0.05, colour = "black")+
+  geom_errorbar(aes(ymin = Masse - Erreur,
+                    ymax = Masse + Erreur), width = 0.005, colour = "black") +
   stat_cor(method = "spearman")
 
 Data%>.%
@@ -354,17 +265,220 @@ Data%>.%
 ggscatter(
   ., x = "Thorax", y = "Masse",
   add = "reg.line", conf.int = TRUE,
-  color = "#A42CC9",
-  add.params = list(color = "#D13CE1"),
+  color = "#f28705",
+  add.params = list(color = "bisque2"),
    xlab = "Largeur du céphalothorax (cm)",  
   ylab = "Masse de soie produite (mg)", 
-  title = "Round 3, n = 8")+
+  title = "Corrélation de Spearman\nRound 3, n = 8")+
+  geom_errorbar(aes(xmin = Thorax - 0.0005,
+                    xmax = Thorax + 0.0005), width = 0.05, colour = "black")+
+  geom_errorbar(aes(ymin = Masse - Erreur,
+                    ymax = Masse + Erreur), width = 0.005, colour = "black") +
   stat_cor(method = "spearman")
 ```
 Les distributions ne sont pas normale donc c'est un spearman qui est choisit
 
 R2 : faible corrémation négative non significative;
 R3 : faible corrélation positive non significative 
+
+
+### round 2 et 3 en séparant L et S =\> 4 test différents
+
+Spearman’s rho) évalue la qualité de la relation entre deux variables et sa capacité à être décrite par une fonction monotone. Il est calculé à partir des valeurs ordonnées de chaque variable, et non des données brutes. Cette méthode est appropriée lorsque les variables sont ordinales ou lorsque les hypothèses de la corrélation de Pearson ne sont pas vérifiées en raison de valeurs aberrantes ou d'une relation non linéaire.
+
+Tau-b de Kendall est un autre coefficient de corrélation non paramétrique qui mesure la force de l'association entre deux variables. Il est considéré comme plus robuste que le rho de Spearman, notamment pour les petits échantillons ou les données comportant de nombreuses corrélations négatives. Le tau-b de Kendall évalue le nombre de paires de données concordantes et discordantes, fournissant un coefficient qui interprète la direction et la force de l'association, à l'instar du rho de Spearman.
+
+
+#### Round 2 boîtes S
+
+H0 : il n'y a pas de corrélation entre la taille des individus et la Masse de soie produite dans les petites boites 
+
+H1 :il y a une corrélation entre la taille des individus et la Masse de soie produite dans les petites boites 
+
+```{r, R2S}
+Data%>.%
+  filter(., Boîte == "S",
+         Round == 2)->R2S
+ggscatter(R2S, x = "Thorax", y = "Masse",
+  add = "reg.line", conf.int = TRUE,
+  color = "#f28705",
+  add.params = list(color = "bisque"),
+  xlab = "Largeur du céphalothorax (cm)", 
+  ylab = "Masse de soie produite (mg)", 
+  title = "Corrélation de Kendall\nBoîte 20x20, Round 2, n = 3") +
+  geom_errorbar(aes(xmin = Thorax - 0.0005,
+                    xmax = Thorax + 0.0005), width = 0.05, colour = "black")+
+  geom_errorbar(aes(ymin = Masse - Erreur,
+                    ymax = Masse + Erreur), width = 0.0015, colour = "black") +
+  stat_cor(method = "kendall")
+
+```
+
+On a 3 points donc l'échantillon est pas dingue et en plus il y a une faible corrélation négative mais c'est vraiment du caca boudin
+
+#### Round 2 boîtes L
+
+H0 : il n'y a pas de corrélation entre la taille des individus et la Masse de soie produite dans les grandes boites
+
+H1 : il y a une corrélation entre la taille des individus et la Masse de soie produite dans les grandes boites
+
+```{r, R2L}
+Data%>.%
+  filter(., Boîte == "L",
+         Round == 2,
+         )->R2L
+ggscatter(
+  R2L, x = "Thorax", y = "Masse",
+  add = "reg.line", conf.int = TRUE,
+  color = "#f28705",
+  add.params = list(color = "burlywood1"),
+  xlab = "Largeur du céphalothorax (cm)", 
+  ylab = "Masse de soie produite (mg)", 
+  title = "Corrélation de Kendall\nBoîte 40x40, Round 2, n = 5") +
+  geom_errorbar(aes(xmin = Thorax - 0.0005,
+                    xmax = Thorax + 0.0005), width = 0.05, colour = "black")+
+  geom_errorbar(aes(ymin = Masse - Erreur,
+                    ymax = Masse + Erreur), width = 0.005, colour = "black") +
+  stat_cor(method = "kendall")
+
+
+```
+
+0,3 ≤ |r| < 0,5	corrélation moyenne
+La p value est non significative au seuil alpha, on ne rejette pas H0
+
+#### Round 3 boîtes S
+
+H0 : il n'y a pas de corrélation entre la taille des individus et la Masse de soie produite dans les petites boites 
+
+H1 : il y a une corrélation entre la taille des individus et la Masse de soie produite dans les petites boites
+
+```{r, R3S}
+Data%>.%
+  filter(., Boîte == "S",
+         Round == 3,
+         )-> R3S
+ggscatter(
+  R3S, x = "Thorax", y = "Masse",
+  add = "reg.line", conf.int = TRUE,
+  color = "#f28705",
+  add.params = list(color = "burlywood1"),
+   xlab = "Largeur du céphalothorax (cm)",  
+  ylab = "Masse de soie produite (mg)", 
+  title = "Corrélation de kendall\nBoîte 20x20, Round 3, n = 5")+
+  geom_errorbar(aes(xmin = Thorax - 0.0005,
+                    xmax = Thorax + 0.0005), width = 0.05, colour = "black")+
+  geom_errorbar(aes(ymin = Masse - Erreur,
+                    ymax = Masse + Erreur), width = 0.005, colour = "black") +
+  stat_cor(method = "kendall")
+
+```
+
+0,0 ≤ |r| < 0,1	aucune corrélation
+Non significatif au seuil alpha 
+
+avec le spearman on a une faible corrélation (0.1), la p value est meilleur
+
+#### Round 3 boîtes L
+
+H0 : il n'y a pas de corrélation entre la taille des individus et la Masse de soie produite dans les grandes boites
+
+H1 : il y a une corrélation entre la taille des individus et la Masse de soie produite dans les grandes boites
+
+```{r, R3L}
+Data%>.%
+  filter(., Boîte == "L",
+         Round == 3,
+         )->R3L
+ggscatter(
+  R3L, x = "Thorax", y = "Masse",
+  add = "reg.line", conf.int = TRUE,
+  color = "#f28705",
+  add.params = list(color = "burlywood1"),
+   xlab = "Largeur du céphalothorax (cm)",  
+  ylab = "Masse de soie produite (mg)", 
+  title = "Corrélation de Kendall\nBoîte 40x40, Round 3, n = 3")+
+  geom_errorbar(aes(xmin = Thorax - 0.0005,
+                    xmax = Thorax + 0.0005), width = 0.05, colour = "black")+
+  geom_errorbar(aes(ymin = Masse - Erreur,
+                    ymax = Masse + Erreur), width = 0.0015, colour = "black") +
+  stat_cor(method = "kendall")
+
+```
+
+0,0 ≤ |r| < 0,1	aucune corrélation
+
+la p value vaut 1 donc on ne rejette pas H0
+
+### Résumé 
+
+```{r}
+R1_res <- cor.test(R1$Thorax, R1$Masse, method = "spearman")
+R2_res <- cor.test(R2$Thorax, R2$Masse, method = "spearman")
+R3_res <- cor.test(R3$Thorax, R3$Masse, method = "spearman")
+R2S_res <- cor.test(R2S$Thorax, R2S$Masse, method = "kendall")
+R2L_res <- cor.test(R2L$Thorax, R2L$Masse, method = "kendall") 
+R3S_res <- cor.test(R3S$Thorax, R3S$Masse, method = "kendall")
+R3L_res <- cor.test(R3L$Thorax, R3L$Masse, method = "kendall")
+
+res <- data.frame(
+  Condition = c("Round 1", "Round 2", "Round 3","Round 2, S", "Round 2, L", "Round 3, S", "Round 3, L"),
+  estimate = c(R1_res$estimate,
+               R2_res$estimate,
+               R3_res$estimate,
+               R2S_res$estimate,
+               R2L_res$estimate,
+               R3S_res$estimate,
+               R3L_res$estimate),
+  p.value = c(R1_res$p.value,
+              R2_res$p.value,
+              R3_res$p.value,
+              R2S_res$p.value,
+              R2L_res$p.value,
+              R3S_res$p.value,
+              R3L_res$p.value),
+  Test = c("Spearman","Spearman","Spearman","Kendall", "Kendall", "Kendall", "Kendall")
+  )
+
+res$estimate <- round(res$estimate, 2)
+res$p.value <- round(res$p.value, 2)
+```
+
+```{r}
+library(grid)
+kable <- knitr::kable(res, caption = "Résultat des tests de kendall")
+
+tab <- tableGrob(
+  res,
+  rows = NULL,
+  theme = ttheme_minimal(
+    base_size = 14,
+    core = list(
+      fg_params = list(col = "chartreuse4"),
+      bg_params = list(fill = "bisque")
+    ),
+    colhead = list(
+      fg_params = list(
+        col = "bisque",
+        fontface = "bold"
+      ),
+      bg_params = list(fill = "chartreuse4")
+    )
+  )
+)
+png(
+  filename = "Résultat_kendall.png",
+  width = 4400,
+  height = 3400,
+  res = 600
+)
+grid.newpage()
+grid.draw(tab)
+
+
+
+```
+
 
 
 # Biblio
@@ -377,7 +491,12 @@ Mr Conotte et ces projets en B2 et B3 pour les morceaux de codes
 copilot pour le code en vraiiiiii
 
 
-
+Palette :
+Fond (beige clair) : #fcebe1
+Beige Foncé : #bf926b
+Vert Foncé : #394003
+Vert clair : #667303
+Orange : #f28705
 
 
 
