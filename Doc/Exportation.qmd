@@ -3,12 +3,27 @@ title: "Exportation"
 format: html
 ---
 
+
+
+```{r}
+Tableau_McNemar <- matrix(
+  c(0, 2,
+    0, 6),
+  nrow = 2,
+  byrow = TRUE
+)
+
+rownames(Tableau_McNemar) <- c("Orbiculaire", "Non orbiculaire")
+colnames(Tableau_McNemar) <- c("Orbiculaire", "Non orbiculaire")
+
+```
+
 ```{r}
 library(gridExtra)
 library(grid)
 
-# Mc nemar 
-mcnemar_test(tab)->stat_nemar
+# Test exact de McNemar
+McNemar_exact <- binom.test(x = 2,n = 2,p = 0.5,alternative = "two.sided")
 stat_nemar$p <- round(stat_nemar$p, 3)
 stat_nemar$statistic <- round(stat_nemar$statistic, 3)
 # Mann whitney indépendant 
@@ -22,14 +37,14 @@ wilcox.test(Data_apparié$L,
 Wilcox$p.value <- round(Wilcox$p.value, 3)
 
 Tableau <- data.frame(
-  Test = c("Test de McNemar", "Test de Mann-Whitney", "Test de Wilcoxon"),
+  Test = c("Test de Mc Nemar","Test de Mann-Whitney", "Test de Wilcoxon"),
   Statistique = c(
-    as.numeric(stat_nemar$statistic),
+    as.numeric(McNemar_exact$statistic),
     as.numeric(Mann$statistic),
     as.numeric(Wilcox$statistic)
   ),
   p_value = c(
-    as.numeric(stat_nemar$p),
+    as.numeric(McNemar_exact$p.value),
     as.numeric(Mann$p.value),
     as.numeric(Wilcox$p.value)
   ),
@@ -43,6 +58,25 @@ Tableau <- data.frame(
 Tableau$Statistique <- round(Tableau$Statistique, 3)
 Tableau$p_value <- signif(Tableau$p_value, 3)
 
+Export <- tableGrob(
+  Tableau,
+  rows = NULL,
+  theme = ttheme_minimal(
+    base_size = 18,
+    core = list(
+      fg_params = list(col = "chartreuse4"),
+      bg_params = list(fill = "bisque")
+    ),
+    colhead = list(
+      fg_params = list(
+        col = "bisque",
+        fontface = "bold"
+      ),
+      bg_params = list(fill = "chartreuse4")
+    )
+  )
+)
+
 png(
   filename = "Résultat.png",
   width = 2400,
@@ -51,13 +85,10 @@ png(
 )
 
 grid.newpage()
+grid.draw(Export)
 
-grid.table(
-  Tableau,
-  rows = NULL,
-  theme = ttheme_default(
-    base_size = 18
-  )
-)
+dev.off()
 ```
+
+
 

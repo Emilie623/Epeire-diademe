@@ -202,7 +202,7 @@ Pas normal !
 #| Warning: false
 
 ggscatter(
-  data_R1_T, x = "Thorax", y = "Masse",
+  R1, x = "Thorax", y = "Masse",
   add = "reg.line", conf.int = TRUE,
   color = "#f28705",
   add.params = list(color = "bisque2"),
@@ -219,6 +219,48 @@ ggscatter(
 ```
 
 On peut voir apparaitre une faible corrélation mais la p value ne nous permet de pas de rejeter l'hypothèse nulle 
+
+
+```{r}
+
+Data%>.%
+  filter(., Boîte == "S",
+         Round == 1,
+         )-> R1S
+ggscatter(
+  R1S, x = "Thorax", y = "Masse",
+  add = "reg.line", conf.int = TRUE,
+  color = "#f28705",
+  add.params = list(color = "bisque2"),
+   xlab = "Largeur du céphalothorax (cm)",  
+  ylab = "Masse de soie produite (mg)", 
+  title = "Corrélation de kendall\nBoîte 20x20, Round 1, n = 5")+
+  geom_errorbar(aes(xmin = Thorax - 0.0005,
+                    xmax = Thorax + 0.0005), width = 0.05, colour = "black")+
+  geom_errorbar(aes(ymin = Masse - Erreur,
+                    ymax = Masse + Erreur), width = 0.005, colour = "black") +
+  stat_cor(method = "kendall")
+
+Data%>.%
+  filter(., Boîte == "L",
+         Round == 1,
+         )-> R1L
+ggscatter(
+  R1L, x = "Thorax", y = "Masse",
+  add = "reg.line", conf.int = TRUE,
+  color = "#f28705",
+  add.params = list(color = "bisque2"),
+   xlab = "Largeur du céphalothorax (cm)",  
+  ylab = "Masse de soie produite (mg)", 
+  title = "Corrélation de kendall\nBoîte 40x40, Round 1, n = 5")+
+  geom_errorbar(aes(xmin = Thorax - 0.0005,
+                    xmax = Thorax + 0.0005), width = 0.05, colour = "black")+
+  geom_errorbar(aes(ymin = Masse - Erreur,
+                    ymax = Masse + Erreur), width = 0.005, colour = "black") +
+  stat_cor(method = "kendall")
+```
+
+
 
 ### Rounds 2 & 3
 
@@ -416,16 +458,20 @@ la p value vaut 1 donc on ne rejette pas H0
 R1_res <- cor.test(R1$Thorax, R1$Masse, method = "spearman")
 R2_res <- cor.test(R2$Thorax, R2$Masse, method = "spearman")
 R3_res <- cor.test(R3$Thorax, R3$Masse, method = "spearman")
+R1S_res <- cor.test(R1S$Thorax, R1S$Masse, method = "kendall")
+R1L_res <- cor.test(R1L$Thorax, R1L$Masse, method = "kendall")
 R2S_res <- cor.test(R2S$Thorax, R2S$Masse, method = "kendall")
 R2L_res <- cor.test(R2L$Thorax, R2L$Masse, method = "kendall") 
 R3S_res <- cor.test(R3S$Thorax, R3S$Masse, method = "kendall")
 R3L_res <- cor.test(R3L$Thorax, R3L$Masse, method = "kendall")
 
 res <- data.frame(
-  Condition = c("Round 1", "Round 2", "Round 3","Round 2, S", "Round 2, L", "Round 3, S", "Round 3, L"),
+  Condition = c("Round 1", "Round 2", "Round 3", "Round 1, S", "Round 1, L" ,"Round 2, S", "Round 2, L", "Round 3, S", "Round 3, L"),
   estimate = c(R1_res$estimate,
                R2_res$estimate,
                R3_res$estimate,
+               R1S_res$estimate,
+               R1L_res$estimate,
                R2S_res$estimate,
                R2L_res$estimate,
                R3S_res$estimate,
@@ -433,15 +479,29 @@ res <- data.frame(
   p.value = c(R1_res$p.value,
               R2_res$p.value,
               R3_res$p.value,
+              R1S_res$p.value,
+              R1L_res$p.value,
               R2S_res$p.value,
               R2L_res$p.value,
               R3S_res$p.value,
               R3L_res$p.value),
-  Test = c("Spearman","Spearman","Spearman","Kendall", "Kendall", "Kendall", "Kendall")
+  n = c(10,
+        8,
+        8,
+        5,
+        5,
+        3,
+        5,
+        5,
+        3),
+  Test = c("Spearman","Spearman","Spearman","Kendall","Kendall","Kendall", "Kendall", "Kendall", "Kendall")
   )
 
 res$estimate <- round(res$estimate, 2)
 res$p.value <- round(res$p.value, 2)
+
+rename(res, c("rs" = "estimate"))->res
+
 ```
 
 ```{r}

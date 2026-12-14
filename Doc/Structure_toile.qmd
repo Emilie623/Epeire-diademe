@@ -43,7 +43,7 @@ df <- as.data.frame(as.table(tab))
 ggplot(df, aes(x = Small, y = Large, fill = Freq)) +
   geom_tile(color = "white", linewidth = 1.5) +
   geom_text(aes(label = Freq), size = 8, fontface = "bold") +
-  scale_fill_gradient(low = "#deebf7", high = "#3182bd", guide = "none") +
+  scale_fill_gradient(low = "chartreuse2", high = "chartreuse4", guide = "none") +
   scale_x_discrete(position = "top") +
   theme_minimal(base_size = 14) +
   theme(panel.grid = element_blank(),
