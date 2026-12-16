@@ -128,6 +128,52 @@ read("../Book1.xlsx", sheet = 2)->Data_apparié
 wilcox.test(Data_apparié$L,
             Data_apparié$S,
             paired = TRUE)->wilcox
+wilcox
+
+read("../Book1.xlsx", sheet = 3)->Data_apparié_R
+
+wilcox.test(Data_apparié_R$R2,
+            Data_apparié_R$R3,
+            paired = TRUE)->wilcox2
+
+wilcox2$p.value <- round(wilcox2$p.value, 3)
+
+Wil <- data.frame(
+  Name = "Test de Wilcoxon sur les tours",
+  statistique = as.numeric(wilcox2$statistic),
+  p.value = as.numeric(wilcox2$p.value),
+  n = 8
+)
+Export <- tableGrob(
+  Wil,
+  rows = NULL,
+  theme = ttheme_minimal(
+    base_size = 18,
+    core = list(
+      fg_params = list(col = "chartreuse4"),
+      bg_params = list(fill = "bisque2")
+    ),
+    colhead = list(
+      fg_params = list(
+        col = "bisque2",
+        fontface = "bold"
+      ),
+      bg_params = list(fill = "chartreuse4")
+    )
+  )
+)
+
+png(
+  filename = "Résultat.wil.png",
+  width = 2400,
+  height = 1400,
+  res = 300
+)
+
+grid.newpage()
+grid.draw(Export)
+
+dev.off()
 
 ```
 
@@ -203,18 +249,16 @@ Pas normal !
 
 ggscatter(
   R1, x = "Thorax", y = "Masse",
-  add = "reg.line", conf.int = TRUE,
-  color = "#f28705",
-  add.params = list(color = "bisque2"),
   xlab = "Largeur du céphalothorax (cm)", 
   ylab = "Masse de soie produite (mg)",
   title = "Corrélation de Spearman\nRound 1, n = 10")+
-  geom_errorbar(aes(xmin = Thorax - 0.0005,
-                    xmax = Thorax + 0.0005), height = 0.05, colour = "black")+
+  geom_errorbar(aes(xmin = Thorax - 0.05,
+                    xmax = Thorax + 0.05), height = 0.05, colour = "orange")+
   
   geom_errorbar(aes(ymin = Masse - Erreur,
                     ymax = Masse + Erreur), width = 0.005, colour = "black") +
-  stat_cor(method = "spearman")
+  stat_cor(method = "spearman")+
+  theme_minimal()
 
 ```
 
@@ -229,17 +273,15 @@ Data%>.%
          )-> R1S
 ggscatter(
   R1S, x = "Thorax", y = "Masse",
-  add = "reg.line", conf.int = TRUE,
-  color = "#f28705",
-  add.params = list(color = "bisque2"),
    xlab = "Largeur du céphalothorax (cm)",  
   ylab = "Masse de soie produite (mg)", 
   title = "Corrélation de kendall\nBoîte 20x20, Round 1, n = 5")+
-  geom_errorbar(aes(xmin = Thorax - 0.0005,
-                    xmax = Thorax + 0.0005), width = 0.05, colour = "black")+
+  geom_errorbar(aes(xmin = Thorax - 0.05,
+                    xmax = Thorax + 0.05), width = 0.05, colour = "orange")+
   geom_errorbar(aes(ymin = Masse - Erreur,
                     ymax = Masse + Erreur), width = 0.005, colour = "black") +
-  stat_cor(method = "kendall")
+  stat_cor(method = "kendall")+
+  theme_minimal()
 
 Data%>.%
   filter(., Boîte == "L",
@@ -247,17 +289,15 @@ Data%>.%
          )-> R1L
 ggscatter(
   R1L, x = "Thorax", y = "Masse",
-  add = "reg.line", conf.int = TRUE,
-  color = "#f28705",
-  add.params = list(color = "bisque2"),
    xlab = "Largeur du céphalothorax (cm)",  
   ylab = "Masse de soie produite (mg)", 
   title = "Corrélation de kendall\nBoîte 40x40, Round 1, n = 5")+
-  geom_errorbar(aes(xmin = Thorax - 0.0005,
-                    xmax = Thorax + 0.0005), width = 0.05, colour = "black")+
+  geom_errorbar(aes(xmin = Thorax - 0.05,
+                    xmax = Thorax + 0.05), width = 0.05, colour = "orange")+
   geom_errorbar(aes(ymin = Masse - Erreur,
                     ymax = Masse + Erreur), width = 0.005, colour = "black") +
-  stat_cor(method = "kendall")
+  stat_cor(method = "kendall")+
+  theme_minimal()
 ```
 
 
@@ -289,34 +329,30 @@ Data%>.%
   
 ggscatter(
   ., x = "Thorax", y = "Masse",
-  add = "reg.line", conf.int = TRUE,
-  color = "#f28705",
-  add.params = list(color = "bisque2"),
    xlab = "Largeur du céphalothorax (cm)",  
   ylab = "Masse de soie produite (mg)", 
   title = "Corrélation de Spearman\nRound 2, n = 8")+
-  geom_errorbar(aes(xmin = Thorax - 0.0005,
-                    xmax = Thorax + 0.0005), width = 0.05, colour = "black")+
+  geom_errorbar(aes(xmin = Thorax - 0.05,
+                    xmax = Thorax + 0.05), width = 0.05, colour = "orange")+
   geom_errorbar(aes(ymin = Masse - Erreur,
                     ymax = Masse + Erreur), width = 0.005, colour = "black") +
-  stat_cor(method = "spearman")
+  stat_cor(method = "spearman")+
+  theme_minimal()
 
 Data%>.%
   filter(.,Round == 3,
          )%>.%
 ggscatter(
   ., x = "Thorax", y = "Masse",
-  add = "reg.line", conf.int = TRUE,
-  color = "#f28705",
-  add.params = list(color = "bisque2"),
    xlab = "Largeur du céphalothorax (cm)",  
   ylab = "Masse de soie produite (mg)", 
   title = "Corrélation de Spearman\nRound 3, n = 8")+
-  geom_errorbar(aes(xmin = Thorax - 0.0005,
-                    xmax = Thorax + 0.0005), width = 0.05, colour = "black")+
+  geom_errorbar(aes(xmin = Thorax - 0.05,
+                    xmax = Thorax + 0.05), width = 0.05, colour = "orange")+
   geom_errorbar(aes(ymin = Masse - Erreur,
                     ymax = Masse + Erreur), width = 0.005, colour = "black") +
-  stat_cor(method = "spearman")
+  stat_cor(method = "spearman")+
+  theme_minimal()
 ```
 Les distributions ne sont pas normale donc c'est un spearman qui est choisit
 
@@ -342,17 +378,15 @@ Data%>.%
   filter(., Boîte == "S",
          Round == 2)->R2S
 ggscatter(R2S, x = "Thorax", y = "Masse",
-  add = "reg.line", conf.int = TRUE,
-  color = "#f28705",
-  add.params = list(color = "bisque"),
   xlab = "Largeur du céphalothorax (cm)", 
   ylab = "Masse de soie produite (mg)", 
   title = "Corrélation de Kendall\nBoîte 20x20, Round 2, n = 3") +
-  geom_errorbar(aes(xmin = Thorax - 0.0005,
-                    xmax = Thorax + 0.0005), width = 0.05, colour = "black")+
+  geom_errorbar(aes(xmin = Thorax - 0.05,
+                    xmax = Thorax + 0.05), width = 0.05, colour = "orange")+
   geom_errorbar(aes(ymin = Masse - Erreur,
                     ymax = Masse + Erreur), width = 0.0015, colour = "black") +
-  stat_cor(method = "kendall")
+  stat_cor(method = "kendall")+
+  theme_minimal()
 
 ```
 
@@ -371,17 +405,15 @@ Data%>.%
          )->R2L
 ggscatter(
   R2L, x = "Thorax", y = "Masse",
-  add = "reg.line", conf.int = TRUE,
-  color = "#f28705",
-  add.params = list(color = "burlywood1"),
   xlab = "Largeur du céphalothorax (cm)", 
   ylab = "Masse de soie produite (mg)", 
   title = "Corrélation de Kendall\nBoîte 40x40, Round 2, n = 5") +
-  geom_errorbar(aes(xmin = Thorax - 0.0005,
-                    xmax = Thorax + 0.0005), width = 0.05, colour = "black")+
+  geom_errorbar(aes(xmin = Thorax - 0.05,
+                    xmax = Thorax + 0.05), width = 0.05, colour = "orange")+
   geom_errorbar(aes(ymin = Masse - Erreur,
                     ymax = Masse + Erreur), width = 0.005, colour = "black") +
-  stat_cor(method = "kendall")
+  stat_cor(method = "kendall")+
+  theme_minimal()
 
 
 ```
@@ -402,17 +434,15 @@ Data%>.%
          )-> R3S
 ggscatter(
   R3S, x = "Thorax", y = "Masse",
-  add = "reg.line", conf.int = TRUE,
-  color = "#f28705",
-  add.params = list(color = "burlywood1"),
-   xlab = "Largeur du céphalothorax (cm)",  
+  xlab = "Largeur du céphalothorax (cm)",  
   ylab = "Masse de soie produite (mg)", 
-  title = "Corrélation de kendall\nBoîte 20x20, Round 3, n = 5")+
-  geom_errorbar(aes(xmin = Thorax - 0.0005,
-                    xmax = Thorax + 0.0005), width = 0.05, colour = "black")+
+  title = "Corrélation de Kendall\nBoîte 20x20, Round 3, n = 5")+
+  geom_errorbar(aes(xmin = Thorax - 0.05,
+                    xmax = Thorax + 0.05), width = 0.05, colour = "orange")+
   geom_errorbar(aes(ymin = Masse - Erreur,
                     ymax = Masse + Erreur), width = 0.005, colour = "black") +
-  stat_cor(method = "kendall")
+  stat_cor(method = "kendall")+
+  theme_minimal()
 
 ```
 
@@ -434,17 +464,15 @@ Data%>.%
          )->R3L
 ggscatter(
   R3L, x = "Thorax", y = "Masse",
-  add = "reg.line", conf.int = TRUE,
-  color = "#f28705",
-  add.params = list(color = "burlywood1"),
    xlab = "Largeur du céphalothorax (cm)",  
   ylab = "Masse de soie produite (mg)", 
   title = "Corrélation de Kendall\nBoîte 40x40, Round 3, n = 3")+
-  geom_errorbar(aes(xmin = Thorax - 0.0005,
-                    xmax = Thorax + 0.0005), width = 0.05, colour = "black")+
+  geom_errorbar(aes(xmin = Thorax - 0.05,
+                    xmax = Thorax + 0.05), width = 0.05, colour = "orange")+
   geom_errorbar(aes(ymin = Masse - Erreur,
                     ymax = Masse + Erreur), width = 0.0015, colour = "black") +
-  stat_cor(method = "kendall")
+  stat_cor(method = "kendall")+
+  theme_minimal()
 
 ```
 

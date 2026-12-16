@@ -37,20 +37,23 @@ wilcox.test(Data_apparié$L,
 Wilcox$p.value <- round(Wilcox$p.value, 3)
 
 Tableau <- data.frame(
-  Test = c("Test de Mc Nemar","Test de Mann-Whitney", "Test de Wilcoxon"),
+  Test = c("Test de Mc Nemar","Test de Mann-Whitney", "Test de Wilcoxon", "Test de Wilcoxon sur les tours"),
   Statistique = c(
     as.numeric(McNemar_exact$statistic),
     as.numeric(Mann$statistic),
-    as.numeric(Wilcox$statistic)
+    as.numeric(Wilcox$statistic),
+    as.numeric(wilcox2$statistic)
   ),
   p_value = c(
     as.numeric(McNemar_exact$p.value),
     as.numeric(Mann$p.value),
-    as.numeric(Wilcox$p.value)
+    as.numeric(Wilcox$p.value),
+    as.numeric(wilcox2$p.value)
   ),
   n = c(
     8,
     10,
+    8,
     8
   )
 )
@@ -65,11 +68,11 @@ Export <- tableGrob(
     base_size = 18,
     core = list(
       fg_params = list(col = "chartreuse4"),
-      bg_params = list(fill = "bisque")
+      bg_params = list(fill = "bisque2")
     ),
     colhead = list(
       fg_params = list(
-        col = "bisque",
+        col = "bisque2",
         fontface = "bold"
       ),
       bg_params = list(fill = "chartreuse4")
