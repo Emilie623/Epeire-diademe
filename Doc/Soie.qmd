@@ -45,7 +45,30 @@ ggplot(., aes(x = Masse, y = Boîte))+
   geom_point(aes(x = 3.04666667, y = "L"),
              color = "#f28705",
              size = 2)+
-  labs(title = "Masse de soie produite en fonction de la taille\n  du dispositif, Round 2 & 3, n = 20",
+  labs(title = "Masse de soie produite en fonction de la taille\n  du dispositif, Round 2 & 3, n = 16",
+       x = "Soie produite (mg)",
+       y = "Taille du dispositif") +
+  theme_minimal()
+
+filter(Data, Round == 2)%>.%
+ggplot(., aes(x = Masse, y = Boîte))+
+  geom_boxplot(show.legend = FALSE)+
+  coord_flip()+
+  geom_point(color = "#667303")+
+  geom_point(aes(x = 3.04666667, y = "L"),
+             color = "#f28705",
+             size = 2)+
+  labs(title = "Masse de soie produite en fonction de la taille\n  du dispositif, Round 2, n = 8",
+       x = "Soie produite (mg)",
+       y = "Taille du dispositif") +
+  theme_minimal()
+
+filter(Data, Round ==3)%>.%
+ggplot(., aes(x = Masse, y = Boîte))+
+  geom_boxplot(show.legend = FALSE)+
+  coord_flip()+
+  geom_point(color = "#667303")+
+  labs(title = "Masse de soie produite en fonction de la taille\n  du dispositif, Round 3, n = 8",
        x = "Soie produite (mg)",
        y = "Taille du dispositif") +
   theme_minimal()
